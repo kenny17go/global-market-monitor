@@ -4,8 +4,8 @@
     "sourceUrl": "https://openapi.taifex.com.tw/v1/DailyMarketReportFut",
     "mode": "OFFICIAL_DAILY",
     "realtime": false,
-    "preferredSession": "一般",
-    "generatedAt": "2026-12-03T09:19:23.175Z",
+    "preferredSession": "盤後",
+    "generatedAt": "2026-12-03T21:07:26.718Z",
     "note": "Official TAIFEX open data. Latest daily/session snapshot; not a streaming real-time feed."
   },
   "margins": {
@@ -77,68 +77,68 @@
         {
           "month": "202612",
           "date": "20261202",
-          "session": "一般",
-          "bid": 41152,
-          "ask": 41159,
-          "last": 41159,
-          "settlement": 41117,
-          "volume": 67213,
-          "openInterest": 128883
+          "session": "盤後",
+          "bid": 42243,
+          "ask": 42279,
+          "last": 42279,
+          "settlement": null,
+          "volume": 42233,
+          "openInterest": null
         },
         {
           "month": "202701",
           "date": "20261202",
-          "session": "一般",
-          "bid": 41267,
-          "ask": 41280,
-          "last": 41266,
-          "settlement": 41237,
-          "volume": 297,
-          "openInterest": 2611
+          "session": "盤後",
+          "bid": 42354,
+          "ask": 42396,
+          "last": 42389,
+          "settlement": null,
+          "volume": 255,
+          "openInterest": null
         },
         {
           "month": "202702",
           "date": "20261202",
-          "session": "一般",
-          "bid": 41388,
-          "ask": 41402,
-          "last": 41439,
-          "settlement": 41395,
-          "volume": 9,
-          "openInterest": 137
+          "session": "盤後",
+          "bid": 42466,
+          "ask": 42521,
+          "last": 42288,
+          "settlement": null,
+          "volume": 8,
+          "openInterest": null
         },
         {
           "month": "202703",
           "date": "20261202",
-          "session": "一般",
-          "bid": 41491,
-          "ask": 41510,
-          "last": 41502,
-          "settlement": 41502,
-          "volume": 16,
-          "openInterest": 159
+          "session": "盤後",
+          "bid": 42568,
+          "ask": 42639,
+          "last": 42574,
+          "settlement": null,
+          "volume": 14,
+          "openInterest": null
         },
         {
           "month": "202706",
           "date": "20261202",
-          "session": "一般",
-          "bid": 41767,
-          "ask": 41793,
-          "last": 41875,
-          "settlement": 41780,
-          "volume": 12,
-          "openInterest": 112
+          "session": "盤後",
+          "bid": 42874,
+          "ask": 42948,
+          "last": 42475,
+          "settlement": null,
+          "volume": 9,
+          "openInterest": null
         },
         {
           "month": "202709",
           "date": "20261202",
-          "session": "一般",
-          "bid": 41723,
-          "ask": 41750,
-          "last": 41988,
-          "settlement": 41736,
-          "volume": 6,
-          "openInterest": 100
+          "session": "盤後",
+          "bid": 42843,
+          "ask": 42899,
+          "last": 42147,
+          "settlement": null,
+          "volume": 2,
+          "openInterest": null
         }
       ]
     },
@@ -148,68 +148,68 @@
         {
           "month": "202612",
           "date": "20261202",
-          "session": "一般",
-          "bid": 41151,
-          "ask": 41157,
-          "last": 41151,
-          "settlement": 41117,
-          "volume": 162679,
-          "openInterest": 30416
+          "session": "盤後",
+          "bid": 42265,
+          "ask": 42279,
+          "last": 42277,
+          "settlement": null,
+          "volume": 146604,
+          "openInterest": null
         },
         {
           "month": "202701",
           "date": "20261202",
-          "session": "一般",
-          "bid": 41266,
-          "ask": 41278,
-          "last": 41270,
-          "settlement": 41237,
-          "volume": 2116,
-          "openInterest": 3571
+          "session": "盤後",
+          "bid": 42378,
+          "ask": 42397,
+          "last": 42378,
+          "settlement": null,
+          "volume": 1906,
+          "openInterest": null
         },
         {
           "month": "202702",
           "date": "20261202",
-          "session": "一般",
-          "bid": 41387,
-          "ask": 41400,
-          "last": 41444,
-          "settlement": 41395,
-          "volume": 104,
-          "openInterest": 217
+          "session": "盤後",
+          "bid": 42487,
+          "ask": 42522,
+          "last": 42450,
+          "settlement": null,
+          "volume": 83,
+          "openInterest": null
         },
         {
           "month": "202703",
           "date": "20261202",
-          "session": "一般",
-          "bid": 41490,
-          "ask": 41508,
-          "last": 41479,
-          "settlement": 41502,
-          "volume": 69,
-          "openInterest": 586
+          "session": "盤後",
+          "bid": 42591,
+          "ask": 42623,
+          "last": 42578,
+          "settlement": null,
+          "volume": 49,
+          "openInterest": null
         },
         {
           "month": "202706",
           "date": "20261202",
-          "session": "一般",
-          "bid": 41766,
-          "ask": 41792,
-          "last": 41900,
-          "settlement": 41780,
-          "volume": 31,
-          "openInterest": 308
+          "session": "盤後",
+          "bid": 42896,
+          "ask": 42947,
+          "last": 42855,
+          "settlement": null,
+          "volume": 16,
+          "openInterest": null
         },
         {
           "month": "202709",
           "date": "20261202",
-          "session": "一般",
-          "bid": 41722,
-          "ask": 41747,
-          "last": 41704,
-          "settlement": 41736,
-          "volume": 50,
-          "openInterest": 265
+          "session": "盤後",
+          "bid": 42859,
+          "ask": 42900,
+          "last": 42755,
+          "settlement": null,
+          "volume": 15,
+          "openInterest": null
         }
       ]
     },
@@ -230,46 +230,46 @@
         {
           "month": "202703",
           "date": "20261202",
-          "session": "一般",
-          "bid": null,
+          "session": "盤後",
+          "bid": 7360,
           "ask": null,
-          "last": 7463.5,
-          "settlement": 7463.5,
-          "volume": 4,
-          "openInterest": 235
+          "last": null,
+          "settlement": null,
+          "volume": 0,
+          "openInterest": null
         },
         {
           "month": "202706",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 7537.25,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         },
         {
           "month": "202709",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 7646.25,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         },
         {
           "month": "202712",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 7729.5,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         }
       ]
     },
@@ -279,57 +279,57 @@
         {
           "month": "202612",
           "date": "20261202",
-          "session": "一般",
-          "bid": 27324,
-          "ask": 27334,
-          "last": 27360,
-          "settlement": 27329,
-          "volume": 108,
-          "openInterest": 560
+          "session": "盤後",
+          "bid": 27504,
+          "ask": 27620,
+          "last": 27593,
+          "settlement": null,
+          "volume": 379,
+          "openInterest": null
         },
         {
           "month": "202703",
           "date": "20261202",
-          "session": "一般",
-          "bid": 27643,
-          "ask": 27665,
-          "last": 27689,
-          "settlement": 27654,
-          "volume": 121,
-          "openInterest": 314
+          "session": "盤後",
+          "bid": 27820,
+          "ask": 27949,
+          "last": 27919,
+          "settlement": null,
+          "volume": 75,
+          "openInterest": null
         },
         {
           "month": "202706",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 27873,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 1
+          "openInterest": null
         },
         {
           "month": "202709",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 28054,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         },
         {
           "month": "202712",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 28510,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         }
       ]
     },
@@ -339,46 +339,46 @@
         {
           "month": "202612",
           "date": "20261202",
-          "session": "一般",
-          "bid": 50950,
-          "ask": 51012,
-          "last": 51016,
-          "settlement": 51016,
-          "volume": 10,
-          "openInterest": 121
+          "session": "盤後",
+          "bid": 50665,
+          "ask": 51149,
+          "last": 50966,
+          "settlement": null,
+          "volume": 7,
+          "openInterest": null
         },
         {
           "month": "202703",
           "date": "20261202",
-          "session": "一般",
-          "bid": 51387,
-          "ask": 51482,
-          "last": 51462,
-          "settlement": 51462,
-          "volume": 8,
-          "openInterest": 106
+          "session": "盤後",
+          "bid": 51100,
+          "ask": 51615,
+          "last": 51519,
+          "settlement": null,
+          "volume": 3,
+          "openInterest": null
         },
         {
           "month": "202706",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 52066,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         },
         {
           "month": "202709",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 52514,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         }
       ]
     },
@@ -388,46 +388,46 @@
         {
           "month": "202612",
           "date": "20261202",
-          "session": "一般",
-          "bid": 9449,
-          "ask": 9643,
-          "last": 9645,
-          "settlement": 9645,
-          "volume": 28,
-          "openInterest": 358
+          "session": "盤後",
+          "bid": 9874,
+          "ask": 9888,
+          "last": 9880,
+          "settlement": null,
+          "volume": 51,
+          "openInterest": null
         },
         {
           "month": "202703",
           "date": "20261202",
-          "session": "一般",
-          "bid": 9575,
-          "ask": 9783,
-          "last": 9700,
-          "settlement": 9700,
-          "volume": 1,
-          "openInterest": 50
+          "session": "盤後",
+          "bid": 9998,
+          "ask": 10026,
+          "last": 9999,
+          "settlement": null,
+          "volume": 2,
+          "openInterest": null
         },
         {
           "month": "202706",
           "date": "20261202",
-          "session": "一般",
-          "bid": 9456.5,
+          "session": "盤後",
+          "bid": 9601,
           "ask": null,
           "last": null,
-          "settlement": 9785.5,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 1
+          "openInterest": null
         },
         {
           "month": "202709",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 9948.5,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 1
+          "openInterest": null
         }
       ]
     },
@@ -437,35 +437,35 @@
         {
           "month": "202612",
           "date": "20261202",
-          "session": "一般",
-          "bid": 3905,
-          "ask": 3999,
-          "last": 3924,
-          "settlement": 3924,
-          "volume": 116,
-          "openInterest": 124
+          "session": "盤後",
+          "bid": 3850,
+          "ask": null,
+          "last": 3935,
+          "settlement": null,
+          "volume": 3,
+          "openInterest": null
         },
         {
           "month": "202701",
           "date": "20261202",
-          "session": "一般",
-          "bid": 3906,
-          "ask": 4001,
-          "last": 3925,
-          "settlement": 3925,
-          "volume": 6,
-          "openInterest": 73
+          "session": "盤後",
+          "bid": null,
+          "ask": 3965,
+          "last": 3928,
+          "settlement": null,
+          "volume": 4,
+          "openInterest": null
         },
         {
           "month": "202703",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
-          "ask": 3992.25,
+          "ask": 3992.5,
           "last": null,
-          "settlement": 3931.25,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         },
         {
           "month": "202706",
@@ -497,46 +497,46 @@
         {
           "month": "202612",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
-          "ask": 10831,
-          "last": null,
-          "settlement": 10810,
-          "volume": 0,
-          "openInterest": 93
+          "ask": null,
+          "last": 10790,
+          "settlement": null,
+          "volume": 1,
+          "openInterest": null
         },
         {
           "month": "202703",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
-          "ask": 10861,
-          "last": null,
-          "settlement": 10840,
-          "volume": 0,
-          "openInterest": 54
+          "ask": null,
+          "last": 10777,
+          "settlement": null,
+          "volume": 2,
+          "openInterest": null
         },
         {
           "month": "202706",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 10878,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         },
         {
           "month": "202709",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 10933,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         }
       ]
     },
@@ -617,46 +617,46 @@
         {
           "month": "202612",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
-          "ask": 1.0885,
-          "last": 1.0866,
-          "settlement": 1.0866,
-          "volume": 1,
-          "openInterest": 41
+          "ask": 1.0944,
+          "last": null,
+          "settlement": null,
+          "volume": 0,
+          "openInterest": null
         },
         {
           "month": "202703",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 1.0891,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 65
+          "openInterest": null
         },
         {
           "month": "202706",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 1.0957,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         },
         {
           "month": "202709",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 1.1003,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         }
       ]
     },
@@ -666,46 +666,46 @@
         {
           "month": "202612",
           "date": "20261202",
-          "session": "一般",
-          "bid": 160.11,
-          "ask": 161.08,
-          "last": 160.72,
-          "settlement": 160.72,
-          "volume": 14,
-          "openInterest": 331
+          "session": "盤後",
+          "bid": 158.47,
+          "ask": 161,
+          "last": 160.62,
+          "settlement": null,
+          "volume": 20,
+          "openInterest": null
         },
         {
           "month": "202703",
           "date": "20261202",
-          "session": "一般",
-          "bid": 158.45,
-          "ask": 160,
-          "last": 159.48,
-          "settlement": 159.48,
-          "volume": 15,
-          "openInterest": 221
+          "session": "盤後",
+          "bid": 158.55,
+          "ask": 159.44,
+          "last": 159.2,
+          "settlement": null,
+          "volume": 10,
+          "openInterest": null
         },
         {
           "month": "202706",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 158.22,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         },
         {
           "month": "202709",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 157.26,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         }
       ]
     },
@@ -715,46 +715,46 @@
         {
           "month": "202612",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
-          "ask": 1.3045,
-          "last": 1.3009,
-          "settlement": 1.3009,
+          "ask": null,
+          "last": 1.305,
+          "settlement": null,
           "volume": 2,
-          "openInterest": 5
+          "openInterest": null
         },
         {
           "month": "202703",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 1.3011,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         },
         {
           "month": "202706",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 1.301,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         },
         {
           "month": "202709",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 1.3008,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         }
       ]
     },
@@ -786,24 +786,24 @@
         {
           "month": "202706",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 0.6619,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         },
         {
           "month": "202709",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 0.6619,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         }
       ]
     },
@@ -813,68 +813,68 @@
         {
           "month": "202612",
           "date": "20261202",
-          "session": "一般",
-          "bid": 3605,
-          "ask": 3629.3,
-          "last": 3619.3,
-          "settlement": 3619.3,
-          "volume": 33,
-          "openInterest": 154
+          "session": "盤後",
+          "bid": 3596,
+          "ask": null,
+          "last": 3610,
+          "settlement": null,
+          "volume": 16,
+          "openInterest": null
         },
         {
           "month": "202702",
           "date": "20261202",
-          "session": "一般",
-          "bid": 3625,
-          "ask": 3663.3,
-          "last": 3633.1,
-          "settlement": 3633.1,
-          "volume": 7,
-          "openInterest": 60
+          "session": "盤後",
+          "bid": 3630,
+          "ask": null,
+          "last": null,
+          "settlement": null,
+          "volume": 0,
+          "openInterest": null
         },
         {
           "month": "202704",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 3677.3,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         },
         {
           "month": "202706",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 3712.3,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         },
         {
           "month": "202708",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 3755.3,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         },
         {
           "month": "202710",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 3741.3,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         }
       ]
     },
@@ -884,68 +884,68 @@
         {
           "month": "202612",
           "date": "20261202",
-          "session": "一般",
-          "bid": 14287,
-          "ask": 14550.5,
-          "last": 14463,
-          "settlement": 14463,
-          "volume": 57,
-          "openInterest": 528
+          "session": "盤後",
+          "bid": 14418,
+          "ask": 14625.5,
+          "last": 14467,
+          "settlement": null,
+          "volume": 13,
+          "openInterest": null
         },
         {
           "month": "202702",
           "date": "20261202",
-          "session": "一般",
-          "bid": 14380,
-          "ask": 14628,
-          "last": 14572.5,
-          "settlement": 14572.5,
-          "volume": 15,
-          "openInterest": 142
+          "session": "盤後",
+          "bid": 14523,
+          "ask": 14698,
+          "last": 14523.5,
+          "settlement": null,
+          "volume": 17,
+          "openInterest": null
         },
         {
           "month": "202704",
           "date": "20261202",
-          "session": "一般",
-          "bid": 14377,
+          "session": "盤後",
+          "bid": 14519.5,
           "ask": null,
           "last": null,
-          "settlement": 14621,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         },
         {
           "month": "202706",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 14516.5,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         },
         {
           "month": "202708",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 14841.5,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         },
         {
           "month": "202710",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 15144.5,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         }
       ]
     },
@@ -955,57 +955,57 @@
         {
           "month": "202702",
           "date": "20261202",
-          "session": "一般",
-          "bid": null,
-          "ask": null,
-          "last": 3126,
-          "settlement": 3126,
-          "volume": 7,
-          "openInterest": 25
+          "session": "盤後",
+          "bid": 2996.5,
+          "ask": 3199.5,
+          "last": 3087.5,
+          "settlement": null,
+          "volume": 1,
+          "openInterest": null
         },
         {
           "month": "202703",
           "date": "20261202",
-          "session": "一般",
-          "bid": null,
-          "ask": 3100,
+          "session": "盤後",
+          "bid": 2732.5,
+          "ask": 3099.5,
           "last": null,
-          "settlement": 3039,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         },
         {
           "month": "202704",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 2970,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         },
         {
           "month": "202706",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 2869.5,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         },
         {
           "month": "202712",
           "date": "20261202",
-          "session": "一般",
+          "session": "盤後",
           "bid": null,
           "ask": null,
           "last": null,
-          "settlement": 2665,
+          "settlement": null,
           "volume": 0,
-          "openInterest": 0
+          "openInterest": null
         }
       ]
     }
