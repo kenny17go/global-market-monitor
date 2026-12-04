@@ -3,7 +3,7 @@
     "source": "Yahoo Finance + public fallbacks (Barchart key not configured)",
     "mode": "MIXED",
     "realtime": false,
-    "generatedAt": "2026-12-04T08:56:53.228Z",
+    "generatedAt": "2026-12-04T12:20:50.832Z",
     "note": "TradingView is no longer used as a JPX/OSE quote source. Yahoo remains the first public source for CME/COMEX and Brent benchmark data. When BARCHART_API_KEY is configured, Barchart OnDemand supplements missing contract Bid/Ask/Last for JPX Nikkei 225 mini, mini-TOPIX, COMEX Micro Gold and ICE Brent. Barchart mode/timestamps are preserved; missing Bid/Ask are never synthesized. Without a Barchart key, Nikkei 225 mini can fall back to a public delayed Last quote and mini-TOPIX remains unavailable rather than fabricated."
   },
   "indices": {
@@ -886,10 +886,10 @@
         {
           "symbol": "MESZ26.CME",
           "month": "202612",
-          "bid": 7339,
-          "ask": 7339.25,
-          "last": 7339.25,
-          "timestamp": "2026-12-04T08:46:43.000Z",
+          "bid": 7377.5,
+          "ask": 7377.75,
+          "last": 7376.5,
+          "timestamp": "2026-12-04T12:10:45.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10
         }
@@ -904,10 +904,10 @@
         {
           "symbol": "MNQZ26.CME",
           "month": "202612",
-          "bid": 27039.5,
-          "ask": 27040.25,
-          "last": 27039.75,
-          "timestamp": "2026-12-04T08:46:45.000Z",
+          "bid": 27194.5,
+          "ask": 27195.25,
+          "last": 27196.75,
+          "timestamp": "2026-12-04T12:10:45.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10
         }
@@ -922,10 +922,10 @@
         {
           "symbol": "MYMZ26.CBT",
           "month": "202612",
-          "bid": 51102,
-          "ask": 51105,
-          "last": 51085,
-          "timestamp": "2026-12-04T08:46:47.000Z",
+          "bid": 51333,
+          "ask": 51336,
+          "last": 51333,
+          "timestamp": "2026-12-04T12:10:41.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10
         }
@@ -958,10 +958,10 @@
         {
           "symbol": "MGCZ26.CMX",
           "month": "202612",
-          "bid": 3642.3,
-          "ask": 3644.2,
-          "last": 3739.5,
-          "timestamp": "2026-12-03T21:00:05.000Z",
+          "bid": 3651.3,
+          "ask": 3653.4,
+          "last": 3653.3,
+          "timestamp": "2026-12-04T11:51:43.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10,
           "quoteMode": "DELAYED"
@@ -969,10 +969,10 @@
         {
           "symbol": "MGCG27.CMX",
           "month": "202702",
-          "bid": 3667,
-          "ask": 3667.2,
-          "last": 3666,
-          "timestamp": "2026-12-04T08:46:47.000Z",
+          "bid": 3677.8,
+          "ask": 3677.9,
+          "last": 3677.7,
+          "timestamp": "2026-12-04T12:10:45.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10,
           "quoteMode": "DELAYED"
@@ -980,10 +980,10 @@
         {
           "symbol": "MGCJ27.CMX",
           "month": "202704",
-          "bid": 3696.4,
-          "ask": 3696.6,
-          "last": 3696.6,
-          "timestamp": "2026-12-04T08:46:37.000Z",
+          "bid": 3708,
+          "ask": 3708.4,
+          "last": 3711.5,
+          "timestamp": "2026-12-04T12:07:00.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10,
           "quoteMode": "DELAYED"
@@ -991,10 +991,10 @@
         {
           "symbol": "MGCM27.CMX",
           "month": "202706",
-          "bid": 3730,
-          "ask": 3730.3,
-          "last": 3736.1,
-          "timestamp": "2026-12-04T08:41:24.000Z",
+          "bid": 3741.5,
+          "ask": 3741.9,
+          "last": 3740.6,
+          "timestamp": "2026-12-04T12:10:01.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10,
           "quoteMode": "DELAYED"
@@ -1002,10 +1002,10 @@
         {
           "symbol": "MGCQ27.CMX",
           "month": "202708",
-          "bid": 3763.1,
-          "ask": 3763.6,
-          "last": 3759.9,
-          "timestamp": "2026-12-04T08:06:57.000Z",
+          "bid": 3774.9,
+          "ask": 3775.5,
+          "last": 3777.5,
+          "timestamp": "2026-12-04T11:44:35.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10,
           "quoteMode": "DELAYED"
@@ -1021,10 +1021,10 @@
         {
           "symbol": "MGCZ26.CMX",
           "month": "202612",
-          "bid": 3642.3,
-          "ask": 3644.2,
-          "last": 3739.5,
-          "timestamp": "2026-12-03T21:00:05.000Z",
+          "bid": 3651.3,
+          "ask": 3653.4,
+          "last": 3653.3,
+          "timestamp": "2026-12-04T11:51:43.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10,
           "quoteMode": "DELAYED"
@@ -1032,10 +1032,10 @@
         {
           "symbol": "MGCG27.CMX",
           "month": "202702",
-          "bid": 3667,
-          "ask": 3667.2,
-          "last": 3666,
-          "timestamp": "2026-12-04T08:46:47.000Z",
+          "bid": 3677.8,
+          "ask": 3677.9,
+          "last": 3677.7,
+          "timestamp": "2026-12-04T12:10:45.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10,
           "quoteMode": "DELAYED"
@@ -1043,10 +1043,10 @@
         {
           "symbol": "MGCJ27.CMX",
           "month": "202704",
-          "bid": 3696.4,
-          "ask": 3696.6,
-          "last": 3696.6,
-          "timestamp": "2026-12-04T08:46:37.000Z",
+          "bid": 3708,
+          "ask": 3708.4,
+          "last": 3711.5,
+          "timestamp": "2026-12-04T12:07:00.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10,
           "quoteMode": "DELAYED"
@@ -1054,10 +1054,10 @@
         {
           "symbol": "MGCM27.CMX",
           "month": "202706",
-          "bid": 3730,
-          "ask": 3730.3,
-          "last": 3736.1,
-          "timestamp": "2026-12-04T08:41:24.000Z",
+          "bid": 3741.5,
+          "ask": 3741.9,
+          "last": 3740.6,
+          "timestamp": "2026-12-04T12:10:01.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10,
           "quoteMode": "DELAYED"
@@ -1065,10 +1065,10 @@
         {
           "symbol": "MGCQ27.CMX",
           "month": "202708",
-          "bid": 3763.1,
-          "ask": 3763.6,
-          "last": 3759.9,
-          "timestamp": "2026-12-04T08:06:57.000Z",
+          "bid": 3774.9,
+          "ask": 3775.5,
+          "last": 3777.5,
+          "timestamp": "2026-12-04T11:44:35.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10,
           "quoteMode": "DELAYED"
@@ -1084,10 +1084,10 @@
         {
           "symbol": "6EZ26.CME",
           "month": "202612",
-          "bid": 1.0813,
-          "ask": 1.08135,
-          "last": 1.0813,
-          "timestamp": "2026-12-04T08:46:46.000Z",
+          "bid": 1.08075,
+          "ask": 1.0808,
+          "last": 1.0808,
+          "timestamp": "2026-12-04T12:10:44.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10
         }
@@ -1102,30 +1102,30 @@
         {
           "symbol": "6JZ26.CME",
           "month": "202612",
-          "bid": 0.0062135,
-          "ask": 0.006214,
-          "last": 0.0062135,
-          "timestamp": "2026-12-04T08:46:34.000Z",
+          "bid": 0.0062125,
+          "ask": 0.006213,
+          "last": 0.006213,
+          "timestamp": "2026-12-04T12:10:00.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10
         },
         {
           "symbol": "6JH27.CME",
           "month": "202703",
-          "bid": 0.0062615,
-          "ask": 0.006262,
-          "last": 0.006261,
-          "timestamp": "2026-12-04T08:45:24.000Z",
+          "bid": 0.006261,
+          "ask": 0.0062615,
+          "last": 0.0062615,
+          "timestamp": "2026-12-04T12:07:57.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10
         },
         {
           "symbol": "6JM27.CME",
           "month": "202706",
-          "bid": 0.006311,
-          "ask": 0.0063125,
-          "last": 0.0063155,
-          "timestamp": "2026-12-04T07:32:41.000Z",
+          "bid": 0.0063105,
+          "ask": 0.006312,
+          "last": 0.00631,
+          "timestamp": "2026-12-04T10:54:22.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10
         },
@@ -1142,7 +1142,7 @@
         {
           "symbol": "6JZ27.CME",
           "month": "202712",
-          "bid": 0.006412,
+          "bid": 0.0064125,
           "ask": 0.006414,
           "last": 0.0064395,
           "timestamp": "2026-12-03T13:45:53.000Z",
@@ -1160,10 +1160,10 @@
         {
           "symbol": "6BZ26.CME",
           "month": "202612",
-          "bid": 1.2944,
-          "ask": 1.2945,
-          "last": 1.2944,
-          "timestamp": "2026-12-04T08:46:44.000Z",
+          "bid": 1.2949,
+          "ask": 1.295,
+          "last": 1.2952,
+          "timestamp": "2026-12-04T12:10:42.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10
         }
@@ -1178,10 +1178,10 @@
         {
           "symbol": "6AZ26.CME",
           "month": "202612",
-          "bid": 0.65815,
-          "ask": 0.6582,
-          "last": 0.6581,
-          "timestamp": "2026-12-04T08:46:45.000Z",
+          "bid": 0.65695,
+          "ask": 0.65705,
+          "last": 0.65705,
+          "timestamp": "2026-12-04T12:10:38.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10
         }
@@ -1198,8 +1198,8 @@
           "month": "202612",
           "bid": null,
           "ask": null,
-          "last": 60295,
-          "timestamp": "2026-12-04T08:56:52.859Z",
+          "last": 60525,
+          "timestamp": "2026-12-04T12:20:50.513Z",
           "quoteType": "nikkei225jp public table",
           "quoteMode": "DELAYED",
           "delayMinutes": 15
@@ -1209,8 +1209,8 @@
           "month": "202701",
           "bid": null,
           "ask": null,
-          "last": 60325,
-          "timestamp": "2026-12-04T08:56:52.859Z",
+          "last": 60545,
+          "timestamp": "2026-12-04T12:20:50.513Z",
           "quoteType": "nikkei225jp public table",
           "quoteMode": "DELAYED",
           "delayMinutes": 15
@@ -1220,8 +1220,8 @@
           "month": "202702",
           "bid": null,
           "ask": null,
-          "last": 60450,
-          "timestamp": "2026-12-04T08:56:52.859Z",
+          "last": 60505,
+          "timestamp": "2026-12-04T12:20:50.513Z",
           "quoteType": "nikkei225jp public table",
           "quoteMode": "DELAYED",
           "delayMinutes": 15
@@ -1244,10 +1244,10 @@
         {
           "symbol": "BZG27.NYM",
           "month": "202702",
-          "bid": 91.6,
-          "ask": 91.62,
-          "last": 91.63,
-          "timestamp": "2026-12-04T08:46:42.000Z",
+          "bid": 90.49,
+          "ask": 90.51,
+          "last": 90.53,
+          "timestamp": "2026-12-04T12:10:44.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10,
           "quoteMode": "DELAYED"
