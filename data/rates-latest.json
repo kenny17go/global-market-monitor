@@ -3,8 +3,8 @@
     "source": "Official central banks + U.S. Department of the Treasury",
     "mode": "OFFICIAL / OFFICIAL DAILY",
     "realtime": false,
-    "asOf": "2026-12-07T00:00:00",
-    "generatedAt": "2026-12-08T20:22:21.556Z",
+    "asOf": "2026-12-08T00:00:00",
+    "generatedAt": "2026-12-09T05:40:02.444Z",
     "treasuryEndpoint": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2026",
     "note": "Policy rates are refreshed from official central-bank/public pages when parsable; conservative last-known official values are retained if a source page is temporarily unavailable. Fed is shown as the target range; ECB uses the deposit facility; CBC uses the discount rate; PBOC uses 1Y LPR."
   },
@@ -15,8 +15,7 @@
       "displayRate": "3.75–4.00%",
       "next": "2026-12-09",
       "source": "Federal Reserve",
-      "mode": "OFFICIAL",
-      "asOf": "2026-10-28"
+      "mode": "OFFICIAL"
     },
     {
       "name": "歐元區 ECB",
@@ -25,7 +24,7 @@
       "next": "2026-12-17",
       "source": "ECB · Deposit Facility",
       "mode": "OFFICIAL",
-      "asOf": "2026-12-08"
+      "asOf": "2026-12-09"
     },
     {
       "name": "日本 BOJ",
@@ -42,7 +41,7 @@
       "next": "2026-12-17",
       "source": "Bank of England",
       "mode": "OFFICIAL",
-      "asOf": "2026-12-08"
+      "asOf": "2026-12-09"
     },
     {
       "name": "台灣 CBC",
@@ -51,7 +50,7 @@
       "next": "2026-12-17",
       "source": "CBC Taiwan · Discount Rate",
       "mode": "OFFICIAL",
-      "asOf": "2026-12-08"
+      "asOf": "2026-12-09"
     },
     {
       "name": "香港 HKMA",
@@ -74,7 +73,7 @@
   "ust": [
     {
       "tenor": "1M",
-      "yield": 4.28
+      "yield": 4.29
     },
     {
       "tenor": "3M",
@@ -86,15 +85,15 @@
     },
     {
       "tenor": "1Y",
-      "yield": 4.68
+      "yield": 4.71
     },
     {
       "tenor": "2Y",
-      "yield": 4.79
+      "yield": 4.83
     },
     {
       "tenor": "5Y",
-      "yield": 4.84
+      "yield": 4.85
     },
     {
       "tenor": "10Y",
@@ -102,7 +101,7 @@
     },
     {
       "tenor": "30Y",
-      "yield": 5.37
+      "yield": 5.38
     }
   ]
 }
