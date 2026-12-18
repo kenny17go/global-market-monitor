@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Global Market Monitor · V2.0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08131f;color:#edf5ff;font:15px system-ui;font-variant-numeric:tabular-nums}main{max-width:1240px;margin:auto;padding:22px}header,nav,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{padding-bottom:20px;border-bottom:1px solid #243446}strong{font-size:18px}em{color:#54dfcb;font:600 12px monospace;letter-spacing:1px}a,small,p,summary{color:#a2bbd1}a{margin-left:auto}button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none}button{background:#15283b;border:1px solid #2b4359;border-radius:9px;padding:10px 15px}button:hover,button.active{background:#59e1cc;color:#062630}h1{font-size:26px;margin:24px 0 6px}p{font-size:13px;line-height:1.7;margin:6px 0 16px}.cards,.grid{display:grid;gap:14px;grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}section,.card{background:#101f30;border:1px solid #24384d;border-radius:14px;overflow:hidden}.card{padding:16px;background:linear-gradient(120deg,#142a40,#0f1e2d)}b{font-size:24px;display:block;margin:5px 0}svg{display:block;width:100%;height:48px;margin-top:10px}.up{color:#ff8a88}.down{color:#52dfb6}.warn{color:#ffca77}nav{margin:22px 0 14px;gap:6px}h2{font-size:17px;margin:0;padding:16px}section p{padding:0 16px;margin:12px 0}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}td,th{padding:11px 12px;border-top:1px solid #213247;white-space:nowrap}th{color:#91abc4;font-size:12px;font-weight:500;background:#0c1a29}td:first-child,th:first-child{text-align:left;padding-left:16px}tr:hover{background:#192d42}.scroll{overflow:auto}details{margin:18px 0;line-height:2;cursor:pointer}.wide{grid-column:1/-1}
+@media(max-width:940px){.grid{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){main{padding:12px}strong{font-size:16px}header{gap:8px;padding-bottom:12px}button,a{font-size:14px;padding:10px}h1{font-size:22px}.card{padding:11px}b{font-size:20px}.cards{gap:8px}td,th{font-size:12px;padding:11px 6px}nav{flex-wrap:nowrap;overflow:auto;white-space:nowrap}svg{height:34px}a{margin-left:0}}
+</style>
+<main><header><strong>Global Market Monitor</strong><em>V2.0 BETA</em><a href="../">原版首頁 ↗</a><button id="refresh">↻ 更新資料</button></header>
+<h1>全球市場總覽</h1><p id="status" role="status">正在讀取行情…</p>
+<div class="cards"></div><nav></nav><div class="grid"></div><details><summary>資料來源與產檔時間</summary><div id="sources"></div></details>
+<p>時間以台北時間顯示。產檔時間與成交時間可能不同，超過 48 小時會提示，含休市日。行情僅供參考，缺值以 — 表示。</p></main>
+<script>
+const $=s=>document.querySelector(s),finite=Number.isFinite,esc=x=>String(x??'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const num=(x,n=2)=>finite(x)?x.toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n}):'—'
+const pct=x=>finite(x)?'<span class="'+(x>0?'up':x<0?'down':'')+'">'+(x>0?'+':'')+num(x)+'%</span>':'—'
+const stamp=x=>x&&finite(Date.parse(x))?new Date(x).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false,month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'—'
+const names=['股市','外匯','商品','利率','台幣'],files=['overseas-delayed','fx-latest','commodities-latest','rates-latest','usdtwd-fx']
+let data=[],tab=0
+function spark(q){
+ const a=Array.isArray(q.series)?q.series.filter(finite):[]
+ if(a.length<2)return '<p>無走勢資料</p>'
+ const lo=Math.min(...a),range=Math.max(...a)-lo
+ const path=a.map((x,i)=>(i?'L':'M')+i*240/(a.length-1)+' '+(range?45-42*(x-lo)/range:24)).join(' ')
+ return '<svg aria-label="來源提供的分時走勢" viewBox="0 0 240 48" preserveAspectRatio="none"><path d="'+path+' V48 H0Z" fill="currentColor" opacity=".08"/><path d="'+path+'" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'
+}
+function panel(title,heads,rows,note){
+ return '<section class="'+(tab?'wide':'')+'"><h2>'+title+'</h2><div class="scroll"><table><thead><tr>'+heads.split('|').map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p>'+(rows.length?'':'資料暫缺 · ')+esc(note)+'</p></section>'
+}
+function render(){
+ const [eq,fx,cm,rt,tw]=data,idx=eq?.indices||{},ust=rt?.ust||[],cc=Object.values(cm?.commodities||{}),quotes=fx?.quotes||[]
+ const time=i=>'產檔 '+stamp(data[i]?.meta?.generatedAt)
+ $('.cards').innerHTML=['TAIEX','SPX','NDX','SOX'].map((id,i)=>{
+ const q=idx[id]||{}
+ return '<div class="card">'+['台灣加權','S&P 500','Nasdaq-100','SOX 費半'][i]+'<b>'+num(q.last)+'</b><div class="line">'+pct(q.pct)+'<small>'+stamp(q.timestamp)+'</small></div><div class="'+(q.pct>0?'up':q.pct<0?'down':'')+'">'+spark(q)+'</div></div>'
+ }).join('')
+ const panes=[
+ ()=>panel('全球股市','指數|最新|漲跌幅|報價時間',Object.values(idx).map(q=>[esc(q.label),num(q.last),pct(q.pct),stamp(q.timestamp)]),'延遲行情 · '+time(0)),
+ ()=>panel('主要外匯','貨幣對|Bid|Ask|漲跌幅',quotes.map(q=>[esc(q.pair),num(q.bid,5),num(q.ask,5),pct(q.pct)]),'公開報價 · '+time(1)),
+ ()=>panel('國際商品','商品|現貨|期貨|期貨漲跌',cc.map(q=>[esc(q.name),num(q.spot?.last,3),num(q.future?.last,3),pct(q.future?.pct)]),'期貨為延遲行情 · '+time(2)),
+ ()=>panel('美國公債殖利率','年期|殖利率 (%)|相對 2Y (bp)',ust.map(q=>[esc(q.tenor),num(q.yield),num(finite(q.yield)&&finite(ust.find(v=>v.tenor==='2Y')?.yield)?(q.yield-ust.find(v=>v.tenor==='2Y').yield)*100:null,0)]),'美國財政部 · '+(rt?.meta?.asOf?.slice(0,10)||'—')),
+ ()=>panel('USD/TWD 遠期點數','天期|境內 Mid|境外 Mid',['1W','1M','3M','6M','1Y'].map(t=>[t,num(tw?.onshore?.curve?.[t]?.mid,5),num(tw?.offshore?.curve?.[t]?.mid,5)]),'境內 '+(tw?.onshore?.source||'—')+' ／ 境外 '+(tw?.offshore?.source||'—')+'。報價基準可能不同，暫不計算價差。'+time(4)),
+ ()=>panel('主要央行政策利率','央行|利率|資料日', (rt?.policyRates||[]).map(q=>[esc(q.name),esc(q.displayRate??num(q.rate)),esc(q.asOf)]),time(3)),
+ ()=>panel('外匯遠期點數','貨幣對|1M|3M|6M|1Y',quotes.map(q=>[esc(q.pair),...['1M','3M','6M','1Y'].map(t=>num(q.forwards?.[t]?.mid))]),'來源原始點數中價 · '+time(1))]
+ $('.grid').innerHTML=[[0,1,2,3],[0],[1,6],[2],[3,5],[4]][tab].map(i=>panes[i]()).join('')
+}
+;['總覽',...names].forEach((name,i)=>{
+ const b=document.createElement('button');b.textContent=name;b.classList.toggle('active',!i)
+ b.onclick=()=>{tab=i;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));render()}
+ $('nav').append(b)
+})
+async function refresh(){
+ $('#refresh').disabled=true
+ $('#status').textContent='正在讀取行情…'
+ try{
+ data=await Promise.all(files.map(async(f,i)=>{
+ try{
+ const r=await fetch('../data/'+f+'.json',{cache:'no-store',signal:AbortSignal.timeout(12000)})
+ if(!r.ok)return null
+ const d=await r.json()
+ return [()=>d.indices,()=>Array.isArray(d.quotes),()=>d.commodities,()=>Array.isArray(d.ust)&&Array.isArray(d.policyRates),()=>d.onshore||d.offshore][i]()?d:null
+ }catch{return null}
+ }))
+ const old=d=>!(Date.now()-Date.parse(d?.meta?.generatedAt)<172800000)
+ const issues=names.filter((_,i)=>old(data[i]))
+ $('#status').textContent='台北 '+stamp(new Date().toISOString())+' 讀取 · '+data.filter(Boolean).length+'/5 份資料檔 · '+(issues.length?'缺檔、時間不明或逾 48 小時：'+issues.join('、'):'含延遲及日資料')
+ $('#status').className=issues.length?'warn':''
+ $('#sources').innerHTML=data.map((d,i)=>'<div>'+names[i]+' · '+stamp(d?.meta?.generatedAt)+' · '+esc(d?.meta?.source||d?.onshore?.source||'無資料')+'</div>').join('')
+ render()
+ }catch{$('#status').textContent='資料格式異常，請重新載入。';$('.grid').replaceChildren();$('.cards').replaceChildren()}
+ finally{$('#refresh').disabled=false}
+}
+refresh()
+$('#refresh').onclick=refresh
+</script></html>
