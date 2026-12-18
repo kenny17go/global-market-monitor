@@ -4,7 +4,7 @@
     "mode": "OFFICIAL / OFFICIAL DAILY",
     "realtime": false,
     "asOf": "2026-12-17T00:00:00",
-    "generatedAt": "2026-12-17T22:47:21.893Z",
+    "generatedAt": "2026-12-18T02:16:24.607Z",
     "treasuryEndpoint": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2026",
     "note": "Policy rates are refreshed from official central-bank/public pages when parsable; conservative last-known official values are retained if a source page is temporarily unavailable. Fed is shown as the target range; ECB uses the deposit facility; CBC uses the discount rate; PBOC uses 1Y LPR."
   },
@@ -22,10 +22,10 @@
       "name": "歐元區 ECB",
       "rate": 2.75,
       "displayRate": "2.75%",
-      "next": "2026-12-17",
+      "next": "2027-02-04",
       "source": "ECB · Deposit Facility",
       "mode": "OFFICIAL",
-      "asOf": "2026-12-17"
+      "asOf": "2026-12-18"
     },
     {
       "name": "日本 BOJ",
@@ -39,19 +39,19 @@
       "name": "英國 BOE",
       "rate": 4,
       "displayRate": "4.00%",
-      "next": "2026-12-17",
+      "next": "2027-02-04",
       "source": "Bank of England",
       "mode": "OFFICIAL",
-      "asOf": "2026-12-17"
+      "asOf": "2026-12-18"
     },
     {
       "name": "台灣 CBC",
       "rate": 2.125,
       "displayRate": "2.13%",
-      "next": "2026-12-17",
+      "next": "—",
       "source": "CBC Taiwan · Discount Rate",
       "mode": "OFFICIAL",
-      "asOf": "2026-12-17"
+      "asOf": "2026-12-18"
     },
     {
       "name": "香港 HKMA",
