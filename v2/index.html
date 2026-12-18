@@ -24,8 +24,32 @@ function spark(q){
  const path=a.map((x,i)=>(i?'L':'M')+i*240/(a.length-1)+' '+(range?45-42*(x-lo)/range:24)).join(' ')
  return '<svg aria-label="來源提供的分時走勢" viewBox="0 0 240 48" preserveAspectRatio="none"><path d="'+path+' V48 H0Z" fill="currentColor" opacity=".08"/><path d="'+path+'" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'
 }
-function panel(title,heads,rows,note){
- return '<section class="'+(tab?'wide':'')+'"><h2>'+title+'</h2><div class="scroll"><table><thead><tr>'+heads.split('|').map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p>'+(rows.length?'':'資料暫缺 · ')+esc(note)+'</p></section>'
+function panel(title,heads,rows,note,chart=""){
+ return '<section class="'+(tab?'wide':'')+'"><h2>'+title+'</h2>'+chart+'<div class="scroll"><table><thead><tr>'+heads.split('|').map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p>'+(rows.length?'':'資料暫缺 · ')+esc(note)+'</p></section>'
+}
+function treasuryCurve(rows,date){
+ const terms=['1M','3M','6M','1Y','2Y','5Y','10Y','30Y']
+ const values=terms.map(t=>rows.find(r=>r.tenor===t)?.yield)
+ const valid=values.filter(finite)
+ if(!valid.length)return '<p>殖利率曲線暫無資料</p>'
+ const step=Math.max(.05,Math.ceil((Math.max(...valid)-Math.min(...valid))*5)/20)
+ const bottom=Math.floor(Math.min(...valid)/step)*step
+ const y=v=>154-24*(v-bottom)/step
+ let grid='',points='',line=''
+ for(let i=0;i<=5;i++){
+ const h=154-i*24
+ grid+='<path d="M43 '+h+'H414" stroke="#294055" stroke-dasharray="3 3"/><text x="37" y="'+(h+4)+'" text-anchor="end">'+num(bottom+i*step)+'</text>'
+ }
+ values.forEach((v,i)=>{
+ const x=57+i*49
+ points+='<text x="'+x+'" y="178">'+terms[i]+'</text>'
+ if(!finite(v))return
+ const h=y(v)
+ line+=(finite(values[i-1])?'L':'M')+x+' '+h
+ points+='<circle cx="'+x+'" cy="'+h+'" r="4" fill="#08131f" stroke="#55e1cf" stroke-width="2"/><text x="'+x+'" y="'+(h-10)+'" fill="#ecf7ff">'+num(v)+'</text>'
+ })
+ const slope=finite(values[6])&&finite(values[4])?Math.round((values[6]-values[4])*100):null
+ return '<div style="max-width:740px;margin:auto"><p>'+esc(date?.slice(0,10))+' · 年期等距排列 · 10Y − 2Y　<em>'+(slope>0?'+':'')+num(slope,0)+' bp</em></p><svg role="img" aria-label="美國公債殖利率曲線，單位百分比，數據詳見下表" viewBox="0 0 422 190" style="height:auto;font-size:13px" fill="#aac4d9" text-anchor="middle">'+grid+'<path d="'+line+'" fill="none" stroke="#55e1cf" stroke-width="2.6" stroke-linejoin="round"/>'+points+'</svg></div>'
 }
 function render(){
  const [eq,fx,cm,rt,tw]=data,idx=eq?.indices||{},ust=rt?.ust||[],cc=Object.values(cm?.commodities||{}),quotes=fx?.quotes||[]
@@ -38,7 +62,7 @@ function render(){
  ()=>panel('全球股市','指數|最新|漲跌幅|報價時間',Object.values(idx).map(q=>[esc(q.label),num(q.last),pct(q.pct),stamp(q.timestamp)]),'延遲行情 · '+time(0)),
  ()=>panel('主要外匯','貨幣對|Bid|Ask|漲跌幅',quotes.map(q=>[esc(q.pair),num(q.bid,5),num(q.ask,5),pct(q.pct)]),'公開報價 · '+time(1)),
  ()=>panel('國際商品','商品|現貨|期貨|期貨漲跌',cc.map(q=>[esc(q.name),num(q.spot?.last,3),num(q.future?.last,3),pct(q.future?.pct)]),'期貨為延遲行情 · '+time(2)),
- ()=>panel('美國公債殖利率','年期|殖利率 (%)|相對 2Y (bp)',ust.map(q=>[esc(q.tenor),num(q.yield),num(finite(q.yield)&&finite(ust.find(v=>v.tenor==='2Y')?.yield)?(q.yield-ust.find(v=>v.tenor==='2Y').yield)*100:null,0)]),'美國財政部 · '+(rt?.meta?.asOf?.slice(0,10)||'—')),
+ ()=>panel('美國公債殖利率 (%)','年期|殖利率 (%)|相對 2Y (bp)',ust.map(q=>[esc(q.tenor),num(q.yield),num(finite(q.yield)&&finite(ust.find(v=>v.tenor==='2Y')?.yield)?(q.yield-ust.find(v=>v.tenor==='2Y').yield)*100:null,0)]),'美國財政部 · '+(rt?.meta?.asOf?.slice(0,10)||'—'),treasuryCurve(ust,rt?.meta?.asOf)),
  ()=>panel('USD/TWD 遠期點數','天期|境內 Mid|境外 Mid',['1W','1M','3M','6M','1Y'].map(t=>[t,num(tw?.onshore?.curve?.[t]?.mid,5),num(tw?.offshore?.curve?.[t]?.mid,5)]),'境內 '+(tw?.onshore?.source||'—')+' ／ 境外 '+(tw?.offshore?.source||'—')+'。報價基準可能不同，暫不計算價差。'+time(4)),
  ()=>panel('主要央行政策利率','央行|利率|資料日', (rt?.policyRates||[]).map(q=>[esc(q.name),esc(q.displayRate??num(q.rate)),esc(q.asOf)]),time(3)),
  ()=>panel('外匯遠期點數','貨幣對|1M|3M|6M|1Y',quotes.map(q=>[esc(q.pair),...['1M','3M','6M','1Y'].map(t=>num(q.forwards?.[t]?.mid))]),'來源原始點數中價 · '+time(1))]
