@@ -40,9 +40,14 @@ button.quoteWatch:hover{color:#062630}
 #editor #ruleForm h3{margin-top:0}
 #editor #composer button{touch-action:manipulation}
 @media(max-width:600px){#startGuide{grid-template-columns:1fr}#startGuide button{padding:10px 12px}nav button{padding:10px 4px;font-size:14px;min-height:44px;white-space:nowrap}#editor .line label{flex-basis:100%}#editor article{padding:10px}#editor #ops button{min-height:42px}#editor #recipes button{font-size:13px}}
+#homeEdit{margin-top:16px}#homeDialog{color:#edf5ff;background:#101f30;border:1px solid #39516b;border-radius:16px;width:min(94vw,620px);max-height:88dvh;overflow:auto;overscroll-behavior:contain;padding:18px}
+#homeDialog::backdrop{background:#020911c9}#homeDialog .line{justify-content:space-between}#homeDialog button{min-height:42px}#homeDialog button:disabled{opacity:.32}#homeDialog select{width:100%;min-width:0}
+.homeRow{display:flex;gap:5px;align-items:center;border-bottom:1px solid #2b4359;padding:6px 0}.homeRow span{flex:1;min-width:0;overflow-wrap:anywhere}.homeRow button{padding:6px 10px;min-width:40px}
+#homeSections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}#homeSections label{display:flex;align-items:center;gap:7px;min-height:42px;cursor:pointer}#homeSections input{width:19px;height:19px;margin:0;accent-color:#59e1cc}
+.homeActions{position:sticky;bottom:-18px;background:#101f30;padding:10px 0;border-top:1px solid #39516b}.homeTile{min-width:0;overflow-wrap:anywhere}.homeTile>div{margin-top:5px}.homeTile b{font-size:clamp(16px,2vw,22px)}body:has(#homeDialog[open]){overflow:hidden}
 </style>
 <main><header><strong>Global Market Monitor</strong><em>V2.0 BETA 8</em><a href="../">原版首頁 ↗</a><button id="refresh">↻ 更新資料</button></header>
-<h1>全球市場總覽</h1><p id="status" role="status">正在讀取行情…</p>
+<div class="line"><h1>全球市場總覽</h1><button id="homeEdit" class="primary" disabled>自設首頁</button></div><dialog id="homeDialog" aria-label="自設首頁"></dialog><p id="status" role="status">正在讀取行情…</p>
 <div class="cards"></div><nav></nav><div id="startGuide" hidden></div><button hidden id="ruleSummary" role="status"></button><div id="modes" class="line" style="margin-bottom:12px"></div><div class="grid"></div><details><summary>資料來源與產檔時間</summary><div id="sources"></div></details>
 <p>時間以台北時間顯示。產檔時間與成交時間可能不同，超過 48 小時會提示，含休市日。行情僅供參考，缺值以 — 表示。</p></main>
 <script>
@@ -300,7 +305,7 @@ function editRule(i,m){
  if(save){
  if(book.some((x,j)=>j!==i&&validRule(x.rule)&&['a','op','b','c','lo','hi','ref'].every(k=>x.rule[k]===rule[k]))){live.textContent='已有相同監控條件，請直接編輯原警訊。';return}
  const next=book.slice()
- next[i]={kind:'indicator',name:name.value.trim()||state.desc,autoName:!name.value.trim(),formula:ruleFormula(rule),rule}
+ next[i]={kind:'indicator',pinId:orig?.pinId||(orig?.rule?rulePin(orig.rule):'alert:'+Date.now()+'-'+Math.random().toString(36).slice(2)),name:name.value.trim()||state.desc,autoName:!name.value.trim(),formula:ruleFormula(rule),rule}
  if(writeBook(next))library(next[i].name)
  }
  }
@@ -544,7 +549,7 @@ function library(saved=''){
  const name=String(x?.name||x?.label||symbol||'指標')
  if(typeof x?.formula!=='string'||!x.formula.trim()||x.formula.length>600||(k==='index'&&(!/^[A-Z_][A-Z0-9_]{0,39}$/.test(symbol)||m.has(symbol)))||next.some(y=>y.kind===k&&(symbol?y.symbol===symbol:y.name===name&&y.formula===x.formula&&JSON.stringify(y.rule)===JSON.stringify(x.rule)))){skip.push(name);continue}
  const item={kind:k,name,symbol,formula:x.formula,secondaryFormula:String(x.secondaryFormula||''),lowLimit:finite(x.lowLimit)?x.lowLimit:null,highLimit:finite(x.highLimit)?x.highLimit:null}
- if(k==='indicator'&&x.rule){if(!validRule(x.rule)){skip.push(name);continue}item.rule=x.rule;item.formula=ruleFormula(x.rule);item.autoName=!!x.autoName}
+ if(k==='indicator'&&x.rule){if(!validRule(x.rule)){skip.push(name);continue}item.rule=x.rule;if(typeof x.pinId==='string'&&x.pinId.startsWith('alert:'))item.pinId=x.pinId;item.formula=ruleFormula(x.rule);item.autoName=!!x.autoName}
  next.push(item);items.push(item)
  }}
  if(!items.length)return alert('沒有可新增的公式，已略過重複或格式不符的項目 '+skip.length+' 筆。')
@@ -973,8 +978,8 @@ function compareRates(rt){
  const days=Object.keys(curveArchive).filter(d=>d<today).sort().reverse()
  if(!days.length||!rt?.ust?.length)return
  const current=terms.map(t=>rt.ust.find(q=>q.tenor===t)?.yield)
- if(tab!==4)return
- const host=$('.grid section')
+ const host=tab===4?$('.grid section'):$('#homeRates')
+ if(!host)return
  host.classList.add('lab')
  host.innerHTML='<h2>美國公債殖利率曲線 (%)</h2><div class="line"><label>比較基準日<select id="prior">'+options(days,0)+'</select></label><button id="prev">前一期</button><button id="week">一週前</button><button id="month">一個月前</button></div><div id="ratePlot"></div>'
  function draw(index){
@@ -1018,7 +1023,85 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-watch]')
  if(b)quickOpen(7,b.dataset.watch)
 })
+const homeKey='gmm.v2.home.1'
+const homeSections=['全球股市','主要外匯','國際商品','美國公債殖利率','台幣遠期點數','政策利率','外匯遠期點數','美債曲線比較','快速入門']
+function defaultHome(){return {cards:['TAIEX.LAST','SPX.LAST','NDX.LAST','SOX.LAST'],sections:[0,1,2,3,8]}}
+function readHome(){
+ try{
+ const x=JSON.parse(localStorage.getItem(homeKey))
+ if(Array.isArray(x?.cards)&&Array.isArray(x?.sections)&&x.cards.every(k=>typeof k==='string')&&x.sections.every(i=>Number.isInteger(i)&&i>=0&&i<homeSections.length))return {cards:[...new Set(x.cards)],sections:[...new Set(x.sections)]}
+ }catch{}
+ return defaultHome()
+}
+function rulePin(r){return 'alert:'+JSON.stringify([r.a,r.op,r.b,r.c,r.ref,r.lo,r.hi])}
+function homeCatalog(){
+ const m=quotesMap(),catalog=new Map()
+
+ function add(k,group,name,value,note='',q=null,warn=false){
+ catalog.set(k,{group,name,html:'<div class="card homeTile"><small>'+esc(group)+'</small><div>'+esc(name)+'</div><b class="'+(warn?'warn':'')+'">'+esc(value)+'</b>'+(q&&finite(q.pct)?pct(q.pct)+' ':'')+'<small>'+esc(note)+'</small>'+(q?.series?.length>1?'<div class="'+(q.pct>0?'up':q.pct<0?'down':'')+'">'+spark(q)+'</div>':'')+'</div>'})
+ }
+ for(const x of watchList(m)){
+ const k=x.symbol
+ if(x.group==='我的指數'){
+ let value
+ try{value=calculate(k,book,m)}catch{value='無法計算'}
+ add('index:'+k,x.group,x.name,value,k)
+ }else{
+ const stock=k.endsWith('.LAST'),pair=k.split('.')[0].replace('_','/')
+ const q=stock?Object.values(data[0]?.indices||{}).find(q=>q.id===k.split('.')[0]):pair==='USD/TWD'?data[4]?.spot:data[1]?.quotes?.find(q=>q.pair===pair)
+ add(k,x.group,x.name,num(m.get(k),stock?2:5),q?.timestamp?stamp(q.timestamp):q?.time||'',q)
+ }
+ }
+ for(const [k,n] of Object.entries({TAIEX:'台灣加權',SPX:'S&P 500',NDX:'Nasdaq-100',SOX:'SOX 費半'}))if(!catalog.has(k+'.LAST'))add(k+'.LAST','股市指數',n,'—','待報價')
+ for(const q of Object.values(data[2]?.commodities||{}))for(const [f,v,label] of [['SPOT',q.spot,'現貨'],['FUT',q.future,'期貨']]){
+ if(v)add(q.id+'.'+f,'商品',(q.name||q.id)+' '+label,num(v.last,3),v.timestamp?stamp(v.timestamp):'',v)
+ }
+ for(const q of data[3]?.ust||[])add('UST_'+q.tenor,'美債','美債 '+q.tenor,finite(q.yield)?num(q.yield,3)+'%':'—',data[3]?.meta?.asOf)
+ for(const x of book.filter(x=>x.kind==='indicator'&&validRule(x.rule))){
+ const r=x.rule,s=ruleState(r,m)
+ add(x.pinId||rulePin(r),'監控條件',x.name,s.msg,s.desc,null,s.hit)
+ }
+ return catalog
+}
+function drawHome(){
+ const cfg=readHome(),list=homeCatalog()
+ $('#startGuide').hidden=!cfg.sections.includes(8)
+ $('.cards').innerHTML=cfg.cards.map(k=>list.get(k)?.html||'<div class="card homeTile"><small>行情暫缺或設定已變更</small><div>'+esc(k.startsWith('alert:')?'原監控條件':k)+'</div><small>可在自設首頁重新選取</small></div>').join('')
+ return cfg.sections
+}
+function editHome(){
+ const dialog=$('#homeDialog'),list=homeCatalog(),groups=[...new Set([...list.values()].map(x=>x.group))]
+ let cfg=readHome()
+ dialog.innerHTML='<div class="line"><strong>自設首頁</strong><button id="homeReset">恢復預設</button></div><p>先選卡片，再用箭頭調整順序。設定只保存在此瀏覽器。</p><label>新增看盤卡片<select id="homePick"></select></label><div id="homeRows"></div><h3>首頁區塊</h3><div id="homeSections"></div><p id="homeNote" role="status"></p><div class="line homeActions"><button class="primary" id="homeSave">儲存首頁</button><button id="homeCancel">取消</button></div>'
+ const pick=$('#homePick'),rows=$('#homeRows'),all=[...list.keys()]
+ function paint(){
+ pick.innerHTML='<option value="">＋ 選擇行情、我的指數或監控條件</option>'+groups.map(g=>'<optgroup label="'+esc(g)+'">'+all.map((k,i)=>list.get(k).group===g&&!cfg.cards.includes(k)?'<option value="'+i+'">'+esc(list.get(k).name)+'</option>':'').join('')+'</optgroup>').join('')
+ rows.innerHTML=cfg.cards.map((k,i)=>'<div class="homeRow"><span>'+(i+1)+'　'+esc(list.get(k)?.name||'原項目已變更或缺報價')+'</span><button aria-label="上移第 '+(i+1)+' 張" data-dir="-1" data-i="'+i+'" '+(!i?'disabled':'')+'>↑</button><button aria-label="下移第 '+(i+1)+' 張" data-dir="1" data-i="'+i+'" '+(i===cfg.cards.length-1?'disabled':'')+'>↓</button><button data-dir="0" data-i="'+i+'">移除</button></div>').join('')||'<small>目前未選卡片，可只顯示下方區塊。</small>'
+ $('#homeSections').innerHTML=homeSections.map((name,i)=>'<label><input type="checkbox" value="'+i+'" '+(cfg.sections.includes(i)?'checked':'')+'>'+name+'</label>').join('')
+ $('#homeNote').textContent='移除卡片不會刪除指數或關閉警訊。'
+ }
+ pick.onchange=()=>{if(pick.value!==''){cfg.cards.push(all[Number(pick.value)]);paint()}}
+ rows.onclick=e=>{
+ const i=Number(e.target.dataset.i),d=Number(e.target.dataset.dir)
+ if(!Number.isInteger(i))return
+ if(!d)cfg.cards.splice(i,1)
+ else if(i+d>=0&&i+d<cfg.cards.length)[cfg.cards[i],cfg.cards[i+d]]=[cfg.cards[i+d],cfg.cards[i]]
+ paint()
+ }
+ $('#homeSections').onchange=()=>{cfg.sections=[...dialog.querySelectorAll('input:checked')].map(el=>Number(el.value))}
+ $('#homeCancel').onclick=()=>dialog.close()
+ $('#homeReset').onclick=()=>{cfg=defaultHome();paint();$('#homeNote').textContent='已選回預設配置，儲存後生效。'}
+ $('#homeSave').onclick=()=>{
+ if(!cfg.cards.length&&!cfg.sections.length){$('#homeNote').textContent='請至少選擇一張卡片或一個區塊。';return}
+ try{localStorage.setItem(homeKey,JSON.stringify(cfg))}catch{$('#homeNote').textContent='無法儲存，請檢查瀏覽器的網站資料權限。';return}
+ dialog.close();render()
+ }
+ paint();dialog.showModal();dialog.scrollTop=0
+}
+$('#homeEdit').onclick=editHome
+
 function render(){
+ $('#homeEdit').hidden=tab!==0;$('#homeEdit').disabled=false
  const guide=$('#startGuide')
  guide.hidden=tab!==0
  if(!tab){
@@ -1046,7 +1129,9 @@ function render(){
  ()=>panel('USD/TWD 遠期點數','天期|境內 Mid|境外 Mid',['1W','1M','3M','6M','1Y'].map(t=>[t,num(tw?.onshore?.curve?.[t]?.mid,5),num(tw?.offshore?.curve?.[t]?.mid,5)]),'境內 '+(tw?.onshore?.source||'—')+' ／ 境外 '+(tw?.offshore?.source||'—')+'。報價基準可能不同，暫不計算價差。'+time(4)),
  ()=>panel('主要央行政策利率','央行|利率|資料日', (rt?.policyRates||[]).map(q=>[esc(q.name),esc(q.displayRate??num(q.rate)),esc(q.asOf)]),time(3)),
  ()=>panel('外匯遠期點數','貨幣對|1M|3M|6M|1Y',quotes.map(q=>[esc(q.pair),...['1M','3M','6M','1Y'].map(t=>num(q.forwards?.[t]?.mid))]),'來源原始點數中價 · '+time(1))]
- $('.grid').innerHTML=[[0,1,2,3],[0],[1,6],[2],[3,5],[4]][tab].map(i=>panes[i]()).join('')
+ const sections=tab?[[],[0],[1,6],[2],[3,5],[4]][tab]:drawHome()
+ $('.grid').innerHTML=sections.filter(i=>i<7).map(i=>panes[i]()).join('')
+ if(!tab&&sections.includes(7))$('.grid').insertAdjacentHTML('beforeend','<section class="wide" id="homeRates"><h2>美債曲線比較</h2><p>暫無可比較的歷史資料。</p></section>')
  if(tab>=1&&tab<=3){
  $('.grid').insertAdjacentHTML('afterbegin','<section class="wide lab" id="chart"></section>')
  if(tab===2)$('#chart').insertAdjacentHTML('afterend','<section class="wide lab" id="fxCurve"></section>')
