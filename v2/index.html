@@ -15,8 +15,8 @@ input,select,textarea{display:block;background:#14293d;color:white;border:1px so
 [hidden]{display:none}label{min-width:0;flex:1 1 180px;color:#abc5db}textarea{font-family:monospace}
 .lab .line{margin:12px 0}
 @media(max-width:600px){nav button{flex:1 0 29%}.lab{padding:10px}}
-</style>
-<main><header><strong>Global Market Monitor</strong><em>V2.0 BETA 3</em><a href="../">原版首頁 ↗</a><button id="refresh">↻ 更新資料</button></header>
+#compare table{table-layout:fixed}#compare td,#compare th{white-space:normal;overflow-wrap:anywhere;padding:9px 5px}#compare th:first-child{width:28%}#compare tr:nth-last-child(-n+3){color:#60e2ce;background:#10283a}#sizing button:disabled{opacity:.45;cursor:default}#sizing article{min-width:0}</style>
+<main><header><strong>Global Market Monitor</strong><em>V2.0 BETA 4</em><a href="../">原版首頁 ↗</a><button id="refresh">↻ 更新資料</button></header>
 <h1>全球市場總覽</h1><p id="status" role="status">正在讀取行情…</p>
 <div class="cards"></div><nav></nav><div id="modes" class="line" style="margin-bottom:12px"></div><div class="grid"></div><details><summary>資料來源與產檔時間</summary><div id="sources"></div></details>
 <p>時間以台北時間顯示。產檔時間與成交時間可能不同，超過 48 小時會提示，含休市日。行情僅供參考，缺值以 — 表示。</p></main>
@@ -248,7 +248,7 @@ function compareCross(){
  box.innerHTML='<h2>相對走勢 · 首日 100</h2><p>共同觀測期間　'+date(days[0])+' — '+date(days.at(-1))+' · '+n+' 筆共同觀測</p><div class="line">'+ids.map((k,i)=>'<strong style="color:'+colors[i]+'">'+(i?'B':'A')+' '+k+'　'+num(values[i].at(-1)-100)+'%</strong>').join('')+'</div>'+svg+'</svg><div class="tiles">'+[['累計報酬差 A − B',num(spread)+' 個百分點'],['對數報酬相關係數',num(rho,3)],['對數價格比 Z 分數',num(z)]].map(([k,val])=>'<article><small>'+k+'</small><b>'+val+'</b></article>').join('')+'</div><p>相關係數至少需 10 組報酬。Z 分數至少需 20 筆價格，以最後一筆 ln(A/B) 對照前期平均及樣本標準差。正值表示 A 相對偏高，無法據此判定均值回歸或無風險套利。</p>'+note+'<details><summary>查看配對明細</summary><div class="scroll"><table><tr><th>日期</th><th>A 成交</th><th>B 成交</th><th>報酬差 (pp)</th></tr>'+days.map((d,i)=>'<tr><td>'+date(d)+'</td>'+series.map(s=>'<td>'+num(s[d],s[d]<10?6:2)+'</td>').join('')+'<td>'+num(values[0][i]-values[1][i])+'</td></tr>').reverse().join('')+'</table></div></details>'
  }
  plot()
- addCosts(...ids)
+ addCosts(...ids,picked)
 }
 function remember(){
  const cacheKey='gmm.v2.observations'
@@ -287,25 +287,53 @@ function futures(){
  $('#pair').onchange=e=>{pair=+e.target.value;months=[];futures()}
  sets.forEach((s,i)=>$('#leg'+i).onchange=e=>{months=chosen.map(c=>c?.month);months[i]=s[e.target.value].month;futures()})
  $('.lab button').onclick=()=>{months=[];futures()}
- addCosts(a,b)
+ addCosts(a,b,chosen)
 }
-function addCosts(a,b){
- const input=(id,label,value)=>'<label>'+label+'<input type="number" min="0" step="any" id="'+id+'" value="'+value+'"></label>'
- $('.grid').insertAdjacentHTML('beforeend','<section class="wide lab"><h2>合約規格與來回成本</h2><p>乘數與最小跳動沿用原版設定，尚未逐項核對最新交易所規格，可直接調整。請以各腿計價幣別填寫每口單邊費稅，滑價填來回合計跳數。切換商品或月份後重設。</p><div class="tiles">'+[a,b].map((k,i)=>{
- const [mul,tick,ccy]=specs[k]||['','','']
- return '<article>'+esc(k)+' · '+esc(ccy)+'<div class="line">'+input('mul'+i,'乘數',mul)+input('tick'+i,'最小跳動',tick)+input('qty'+i,'口數',1)+input('fee'+i,'單邊費稅','')+input('slip'+i,'來回滑價（跳）',0)+'</div><small id="tickval'+i+'"></small><b id="cost'+i+'"></b></article>'
- }).join('')+'</div></section>')
- function costs(){
- for(const i of [0,1]){
- const [mul,tick,qty,fee,slip]=['mul','tick','qty','fee','slip'].map(k=>$('#'+k+i).valueAsNumber)
- const tv=mul>0&&tick>0?mul*tick:NaN
- $('#tickval'+i).textContent='每跳價值 '+num(tv,5)
- $('#cost'+i).textContent=fee>=0&&slip>=0&&Number.isInteger(qty)&&qty>0&&finite(tv)?'來回 '+num((fee*2+slip*tv)*qty,4)+' '+specs[[a,b][i]][2]:'待填有效費稅與規格'
- }}
- $('.grid section:last-child').oninput=costs
+function addCosts(a,b,selected){
+ const meta={"TAIFEX_TX": ["TX", "monthly6", "臺指期", "TWD 200 / index point"], "TAIFEX_MTX": ["MTX", "monthly6", "小型臺指 MTX", "TWD 50 / index point"], "TAIFEX_SPF": ["SPF", "quarter5", "S&P 500", "TWD 200 / index point"], "CME_MES": ["MES", "quarter8", "Micro E-mini S&P 500", "USD 5 / index point"], "TAIFEX_UNF": ["UNF", "quarter5", "Nasdaq-100", "TWD 50 / index point"], "CME_MNQ": ["MNQ", "quarter8", "Micro E-mini Nasdaq-100", "USD 2 / index point"], "TAIFEX_UDF": ["UDF", "quarter4", "DJIA", "TWD 20 / index point"], "CBOT_MYM": ["MYM", "quarter8", "Micro E-mini Dow", "USD 0.50 / index point"], "TAIFEX_SXF": ["SXF", "quarter4", "SOX", "TWD 80 / index point"], "CME_SOX": ["SOX", "quarter8", "E-mini SOX", "USD 25 / index point"], "TAIFEX_TJF": ["TJF", "spot2q3", "TOPIX", "TWD 200 / index point; tick TWD 50"], "JPX_MINI_TOPIX": ["mini-TOPIX", "quarter12", "mini-TOPIX", "JPY 1,000 / index point"], "JPX_NIKKEI225_MINI": ["Nikkei 225 mini", "monthly18", "Nikkei 225 mini", "JPY 100 / index point"], "TAIFEX_F1F": ["F1F", "quarter4", "FTSE 100", "TWD 50 / index point"], "ICE_Z": ["Z", "quarter8", "FTSE 100", "GBP 10 / index point"], "TAIFEX_RHF": ["RHF", "spot2q4", "USD/CNH", "USD 100,000; tick CNH 10"], "CME_CNH": ["CNH", "monthly13q", "USD/CNH", "USD 100,000"], "TAIFEX_XEF": ["XEF", "quarter4", "EUR/USD", "EUR 20,000"], "CME_6E": ["6E", "quarter8", "EUR/USD", "EUR 125,000"], "TAIFEX_XJF": ["XJF", "quarter4", "USD/JPY", "USD 20,000; tick JPY 200"], "CME_6J": ["6J", "quarter8", "JPY/USD", "JPY 12,500,000; tick 0.0000005"], "TAIFEX_XBF": ["XBF", "quarter4", "GBP/USD", "GBP 20,000; tick USD 2"], "CME_6B": ["6B", "quarter8", "GBP/USD", "GBP 62,500"], "TAIFEX_XAF": ["XAF", "quarter4", "AUD/USD", "AUD 25,000"], "CME_6A": ["6A", "quarter8", "AUD/USD", "AUD 100,000"], "TAIFEX_GDF": ["GDF", "even6", "Gold USD", "1 troy ounce; USD 0.1 per tick"], "COMEX_MGC": ["MGC", "gold12", "Micro Gold", "10 troy oz"], "TAIFEX_TGF": ["TGF", "even6", "Gold TWD", "1 tael (10 mace / 37.5 g); quoted per mace; tick TWD 5"], "COMEX_MGC_TWD": ["MGC", "gold12", "Micro Gold + FX", "10 troy oz"], "TAIFEX_BRF": ["BRF", "brent5", "Brent", "TAIFEX Brent"], "ICE_BRENT_MINI": ["IMM", "monthly18", "Brent 1st Line Mini", "100 barrels"]}
+ const usd=data[4]?.spot?.mid,mid=k=>data[1]?.quotes?.find(q=>q.pair===k)?.mid
+ const rates={TWD:1,USD:usd,JPY:usd/mid('USD/JPY'),CNH:usd/mid('USD/CNH'),GBP:usd*mid('GBP/USD')}
+ const pretty=x=>finite(x)?x.toLocaleString('en-US',{maximumFractionDigits:9}):'—'
+ const keys=[a,b], cc=keys.map(k=>specs[k][2])
+ const margins=keys.map(k=>k.startsWith('TAIFEX_')?data[5]?.margins?.[k.slice(7)]:null)
+ const input=(id,label,value)=>'<label>'+label+'<input type="number" min="0" step="any" id="'+id+'" value="'+value+'" '+(id.startsWith('fx')&&label.includes('TWD/TWD')?'readonly':'')+'></label>'
+ const fields=keys.map((k,i)=>{
+ const [mul,tick,c]=specs[k],rate=rates[c]
+ return '<article><strong>'+('AB'[i])+' · '+esc(k)+' / '+c+'</strong><div class="line">'+input('qty'+i,'口數',1)+input('fee'+i,'每口單邊費稅（'+c+'）',0)+input('slip'+i,'來回滑價（跳）',0)+input('fx'+i,'換算率 TWD/'+c,finite(rate)&&rate>0?+rate.toFixed(9):'')+input('mul'+i,'乘數',mul)+input('tick'+i,'最小跳動',tick)+input('margin'+i,'每口原始保證金（'+c+'）',margins[i]?.currency===c?margins[i].initial??'':'')+'</div><small id="tickval'+i+'"></small><b id="cost'+i+'"></b></article>'
+ }).join('')
+ $('.grid').insertAdjacentHTML('beforeend','<section class="wide lab" id="sizing"><h2>合約規格與口數配對</h2><div class="scroll" id="compare"></div><article><small>每腿 1～10 口 · 台幣名目金額配對</small><b id="suggest"></b><div class="line">'+button('apply','套用建議比例')+button('calc','計算換算後差額')+'</div><div id="balance" aria-live="polite"></div></article><p>差距以兩邊較大名目金額為分母。比例未調整波動率及相關性，差額僅表示名目曝險差異。報價及參考匯率可能不同步。</p><h2>合約規格與來回成本</h2><p>單邊費稅與滑價預設 0，代表暫不計入。可依各腿幣別修改。換商品、月份或更新資料時會重設。規格沿用原版，保證金缺值可手填。</p><div class="tiles">'+fields+'</div></section>')
+ const apply=$('#sizing [data-action="apply"]')
+ function costs(use=false){
+ const rows=keys.map((k,i)=>{
+ const [mul,tick,qty,fee,slip,fx,margin]=['mul','tick','qty','fee','slip','fx','margin'].map(n=>$('#'+n+i).valueAsNumber)
+ const c=cc[i],price=selected[i]?.last,tv=mul>0&&tick>0?mul*tick:NaN
+ const unit=price>0&&mul>0?price*mul:NaN,nt=fx>0?unit*fx:NaN
+ const lots=Number.isInteger(qty)&&qty>0?qty:NaN
+ const cost=fee>=0&&slip>=0?(fee*2+slip*tv)*lots:NaN
+ $('#tickval'+i).textContent='每跳價值 '+pretty(tv)+' '+c
+ $('#cost'+i).textContent='來回 '+num(cost,4)+' '+c
+ const [code,cycle,name,desc]=meta[k]
+ return {k,c,code,cycle,name,desc,price,mul,tick,tv,unit,nt,fx,margin,lots,total:nt*lots,fees:fx>0?cost*fx:NaN,month:selected[i]?.month,source:margins[i]?.initial===margin?margins[i]?.asOf:finite(margin)?'手填':'—'}
+ })
+ const [x,y]=rows
+ let best
+ if([x.nt,y.nt].every(v=>finite(v)&&v>0))for(let i=1;i<=10;i++)for(let j=1;j<=10;j++){
+ const l=i*x.nt,r=j*y.nt,err=Math.abs(l-r)/Math.max(l,r)
+ if(!best||err<best.err-1e-12)best={i,j,err}
+ }
+ apply.disabled=!best
+ if(use&&best){$('#qty0').value=best.i;$('#qty1').value=best.j;costs();return}
+ $('#suggest').textContent=best?'建議 A : B ＝ '+best.i+' : '+best.j+'　差距 '+num(best.err*100)+'%':'缺成交價、乘數或換算率，暫無比例'
+ const items=[['交易所',r=>r.k.split('_')[0]],['商品代碼',r=>r.code],['合約月份',r=>r.month],['成交價',r=>pretty(r.price)],['合約乘數',r=>pretty(r.mul)+' '+r.c],['最小跳動 Tick',r=>pretty(r.tick)],['每 Tick 價值',r=>pretty(r.tv)+' '+r.c],['幣別',r=>r.c],['換算率',r=>pretty(r.fx)],['原始保證金／口',r=>pretty(r.margin)+' '+r.c],['保證金資料日',r=>r.source],['保證金／口 TWD',r=>num(r.fx>0&&r.margin>=0?r.margin*r.fx:null,0)],['到期週期',r=>r.cycle],['規格說明',r=>r.desc],['名目金額／口 TWD',r=>num(r.nt,0)],['目前口數',r=>pretty(r.lots)],['名目總額 TWD',r=>num(r.total,0)]]
+ $('#compare').innerHTML='<table><tr><th>規格</th>'+rows.map((r,i)=>'<th>'+('AB'[i])+' · '+esc(r.name)+'</th>').join('')+'</tr>'+items.map(([label,fn])=>'<tr><td>'+label+'</td>'+rows.map(r=>'<td>'+esc(fn(r))+'</td>').join('')+'</tr>').join('')+'</table>'
+ const diff=x.total-y.total
+ $('#balance').innerHTML='<small>目前 A '+pretty(x.lots)+' 口 ／ B '+pretty(y.lots)+' 口 · 換算後差額（A − B）</small><b>TWD '+num(diff,0)+'</b><small>差距 '+num(100*Math.abs(diff)/Math.max(x.total,y.total))+'%　兩腿來回成本 TWD '+num(x.fees+y.fees,0)+'</small>'
+ }
+ $('#sizing').oninput=()=>costs()
+ apply.onclick=()=>costs(true)
+ $('#sizing [data-action="calc"]').onclick=()=>costs()
  costs()
 }
-
 function render(){
  $('#modes').hidden=tab!==8
  $('.cards').style.display=tab>=6?'none':'grid'
