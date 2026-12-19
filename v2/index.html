@@ -394,11 +394,12 @@ function energy(){
 const tenors=['1W','1M','3M','6M','1Y'],palette=['#50e4cc','#ffc071','#b5a0ff']
 
 const pointsKey='gmm.v2.usdtwd.import.1'
-let localPoints=null,pointStatus=''
+let localPoints=null,pointStatus='',pointLog=[]
 try{
  const saved=JSON.parse(localStorage.getItem(pointsKey))
- if(saved && typeof saved.time==='string' && [1,100,1000,10000].includes(saved.unit) && saved.points && Object.keys(saved.points).length && Object.entries(saved.points).every(([t,v])=>tenors.includes(t)&&Number.isFinite(v)&&Math.abs(v)<=5)){
- localPoints=saved
+ pointLog=(Array.isArray(saved)?saved:[saved]).filter(saved=>saved && typeof saved.time==='string' && [1,100,1000,10000].includes(saved.unit) && saved.points && Object.keys(saved.points).length && Object.entries(saved.points).every(([t,v])=>tenors.includes(t)&&Number.isFinite(v)&&Math.abs(v)<=5)).slice(0,60)
+ if(pointLog.length){
+ localPoints=pointLog[0]
  pointStatus='已還原上次匯入的點數，請留意匯入時間。'
  }
 }catch{pointStatus='無法讀取本機紀錄，仍可手動匯入。'}
@@ -419,11 +420,29 @@ function readPoints(raw,divisor){
 }
 function mountPoints(bank){
  const host=$('#localCompare')
- host.innerHTML='<div class="line"><strong>境內點數比對</strong><button id="readPoints">一鍵取價 · 讀取剪貼簿</button><button id="clearPoints">清除</button></div><small>先複製可使用的報價。此瀏覽器只保存最近一次成功匯入的點數與單位。</small><details id="pasteOptions"><summary>手動貼上或調整單位</summary><label>每點 <select id="pointUnit"><option value="1">1 元</option><option value="100">0.01 元</option><option value="1000">0.001 元</option><option value="10000">0.0001 元</option></select></label><p>每行填天期與 Mid 或 Bid Ask，支援 1W、1M、3M、6M、1Y。請勿使用千分位。</p><textarea style="width:100%;box-sizing:border-box" rows="3" id="pointText" aria-label="境內點數" placeholder="1M -0.080 -0.070&#10;3M -0.210"></textarea><button id="applyPoints">套用比對</button></details><p role="status" id="pointNotice"></p><div id="pointResult"></div>'
+ host.innerHTML='<div class="line"><strong>境內點數比對</strong><button id="readPoints">一鍵取價 · 讀取剪貼簿</button><button id="clearPoints">清除全部紀錄</button></div><small>先複製可使用的報價。此瀏覽器保留最近 60 次匯入，時間以匯入時為準。</small><details id="pasteOptions"><summary>手動貼上或調整單位</summary><label>每點 <select id="pointUnit"><option value="1">1 元</option><option value="100">0.01 元</option><option value="1000">0.001 元</option><option value="10000">0.0001 元</option></select></label><p>每行填天期與 Mid 或 Bid Ask，支援 1W、1M、3M、6M、1Y。請勿使用千分位。</p><textarea style="width:100%;box-sizing:border-box" rows="3" id="pointText" aria-label="境內點數" placeholder="1M -0.080 -0.070&#10;3M -0.210"></textarea><button id="applyPoints">套用比對</button></details><p role="status" id="pointNotice"></p><div id="pointResult"></div><details id="importLog"><summary id="logTitle">匯入歷史</summary><div id="logPanel"></div></details>'
  const notice=$('#pointNotice'),options=$('#pasteOptions'),field=$('#pointText')
  notice.textContent=pointStatus
  if(localPoints)$('#pointUnit').value=String(localPoints.unit)
+ function historyPanel(){
+ const panel=$('#logPanel')
+ $('#importLog').hidden=!pointLog.length
+ $('#logTitle').textContent='匯入歷史 · '+pointLog.length+' 筆 ｜ 比較兩次曲線'
+ if(pointLog.length<2){panel.textContent='再匯入一筆，即可比較各天期變化。';return}
+ const choices=pointLog.map((r,i)=>'<option value="'+i+'">'+(i===0?'最新':i===1?'前次':'第 '+(i+1)+' 筆')+' · '+esc(r.time)+'</option>').join('')
+ panel.innerHTML='<div class="line"><label>本次 A <select style="max-width:100%" id="logA">'+choices+'</select></label><label>基準 B <select style="max-width:100%" id="logB">'+choices+'</select></label></div><small>依匯入時間排列，Mid 統一換算為元。缺少任一天期報價時，該期不計差額。</small><div id="logChart"></div>'
+ const a=$('#logA'),b=$('#logB'),chart=$('#logChart')
+ a.value='0';b.value='1'
+ function compare(){
+ if(a.value===b.value){chart.textContent='請選擇兩筆不同的紀錄。';return}
+ const [x,y]=[a,b].map(el=>tenors.map(t=>pointLog[el.value].points[t]??null))
+ chart.innerHTML=overlay(tenors,[['A · Mid',x],['B · Mid',y]],5,true)+table7(['天期','A','B','A − B'],tenors.map((t,i)=>[t,num(x[i],5),num(y[i],5),num(finite(x[i])&&finite(y[i])?x[i]-y[i]:null,5)]))
+ }
+ a.onchange=b.onchange=compare
+ compare()
+ }
  function show(){
+ historyPanel()
  const out=$('#pointResult')
  if(!localPoints){out.replaceChildren();return}
  const {points,time,unit}=localPoints
@@ -435,7 +454,8 @@ function mountPoints(bank){
  const unit=Number($('#pointUnit').value),points=readPoints(raw,unit)
  localPoints={points,unit,time:new Date().toLocaleString('zh-TW')}
  field.value='';options.open=false;try{
- localStorage.setItem(pointsKey,JSON.stringify(localPoints))
+ pointLog=[localPoints,...pointLog].slice(0,60)
+ localStorage.setItem(pointsKey,JSON.stringify(pointLog))
  pointStatus='已匯入 '+Object.keys(points).length+' 個天期並儲存於此瀏覽器。'
  }catch{pointStatus='本次匯入未能儲存，重開可能顯示舊資料。'}
  notice.textContent=pointStatus;show()
@@ -443,7 +463,8 @@ function mountPoints(bank){
  }
  $('#readPoints').onclick=async()=>{try{const raw=await navigator.clipboard.readText();if(host.isConnected)apply(raw)}catch{options.open=true;notice.textContent='無法讀取剪貼簿，請手動貼上。';field.focus()}}
  $('#applyPoints').onclick=()=>apply(field.value)
- $('#clearPoints').onclick=()=>{localPoints=null;field.value='';$('#pointUnit').value='1'
+ $('#clearPoints').onclick=()=>{if(pointLog.length&&!confirm('確定刪除此瀏覽器的全部 '+pointLog.length+' 筆匯入紀錄？'))return
+ pointLog=[];localPoints=null;field.value='';$('#pointUnit').value='1'
  try{localStorage.removeItem(pointsKey);pointStatus='已清除本機匯入紀錄。'}
  catch{pointStatus='已清空畫面，但無法刪除本機紀錄。'}
  notice.textContent=pointStatus;show()}
