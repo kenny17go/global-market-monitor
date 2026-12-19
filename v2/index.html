@@ -5,8 +5,18 @@
 *{box-sizing:border-box}body{margin:0;background:#08131f;color:#edf5ff;font:15px system-ui;font-variant-numeric:tabular-nums}main{max-width:1240px;margin:auto;padding:22px}header,nav,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{padding-bottom:20px;border-bottom:1px solid #243446}strong{font-size:18px}em{color:#54dfcb;font:600 12px monospace;letter-spacing:1px}a,small,p,summary{color:#a2bbd1}a{margin-left:auto}button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none}button{background:#15283b;border:1px solid #2b4359;border-radius:9px;padding:10px 15px}button:hover,button.active{background:#59e1cc;color:#062630}h1{font-size:26px;margin:24px 0 6px}p{font-size:13px;line-height:1.7;margin:6px 0 16px}.cards,.grid{display:grid;gap:14px;grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}section,.card{background:#101f30;border:1px solid #24384d;border-radius:14px;overflow:hidden}.card{padding:16px;background:linear-gradient(120deg,#142a40,#0f1e2d)}b{font-size:24px;display:block;margin:5px 0}svg{display:block;width:100%;height:48px;margin-top:10px}.up{color:#ff8a88}.down{color:#52dfb6}.warn{color:#ffca77}nav{margin:22px 0 14px;gap:6px}h2{font-size:17px;margin:0;padding:16px}section p{padding:0 16px;margin:12px 0}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}td,th{padding:11px 12px;border-top:1px solid #213247;white-space:nowrap}th{color:#91abc4;font-size:12px;font-weight:500;background:#0c1a29}td:first-child,th:first-child{text-align:left;padding-left:16px}tr:hover{background:#192d42}.scroll{overflow:auto}details{margin:18px 0;line-height:2;cursor:pointer}.wide{grid-column:1/-1}
 @media(max-width:940px){.grid{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){main{padding:12px}strong{font-size:16px}header{gap:8px;padding-bottom:12px}button,a{font-size:14px;padding:10px}h1{font-size:22px}.card{padding:11px}b{font-size:20px}.cards{gap:8px}td,th{font-size:12px;padding:11px 6px}nav{flex-wrap:nowrap;overflow:auto;white-space:nowrap}svg{height:34px}a{margin-left:0}}
+
+nav{flex-wrap:wrap}
+.lab{padding:16px}.lab h2,.lab p{padding:0}.lab p,article{overflow-wrap:anywhere}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+article{margin-top:14px;padding:16px;background:#0a1827;border:1px solid #294159;border-radius:12px}
+article b{color:#63e0ce;font-size:20px;margin:10px 0}
+input,select,textarea{display:block;background:#14293d;color:white;border:1px solid #37536d;border-radius:8px;width:100%;padding:10px;font-size:16px;margin:6px 0 12px}
+[hidden]{display:none}label{min-width:0;flex:1 1 180px;color:#abc5db}textarea{font-family:monospace}
+.lab .line{margin:12px 0}
+@media(max-width:600px){nav button{flex:1 0 29%}.lab{padding:10px}}
 </style>
-<main><header><strong>Global Market Monitor</strong><em>V2.0 BETA</em><a href="../">原版首頁 ↗</a><button id="refresh">↻ 更新資料</button></header>
+<main><header><strong>Global Market Monitor</strong><em>V2.0 BETA 2</em><a href="../">原版首頁 ↗</a><button id="refresh">↻ 更新資料</button></header>
 <h1>全球市場總覽</h1><p id="status" role="status">正在讀取行情…</p>
 <div class="cards"></div><nav></nav><div class="grid"></div><details><summary>資料來源與產檔時間</summary><div id="sources"></div></details>
 <p>時間以台北時間顯示。產檔時間與成交時間可能不同，超過 48 小時會提示，含休市日。行情僅供參考，缺值以 — 表示。</p></main>
@@ -15,7 +25,7 @@ const $=s=>document.querySelector(s),finite=Number.isFinite,esc=x=>String(x??'�
 const num=(x,n=2)=>finite(x)?x.toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n}):'—'
 const pct=x=>finite(x)?'<span class="'+(x>0?'up':x<0?'down':'')+'">'+(x>0?'+':'')+num(x)+'%</span>':'—'
 const stamp=x=>x&&finite(Date.parse(x))?new Date(x).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false,month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'—'
-const names=['股市','外匯','商品','利率','台幣'],files=['overseas-delayed','fx-latest','commodities-latest','rates-latest','usdtwd-fx']
+const names=['股市','外匯','商品','利率','台幣','台灣期貨'],files=['overseas-delayed','fx-latest','commodities-latest','rates-latest','usdtwd-fx','taifex-latest']
 let data=[],tab=0
 function spark(q){
  const a=Array.isArray(q.series)?q.series.filter(finite):[]
@@ -51,7 +61,174 @@ function treasuryCurve(rows,date){
  const slope=finite(values[6])&&finite(values[4])?Math.round((values[6]-values[4])*100):null
  return '<div style="max-width:740px;margin:auto"><p>'+esc(date?.slice(0,10))+' · 年期等距排列 · 10Y − 2Y　<em>'+(slope>0?'+':'')+num(slope,0)+' bp</em></p><svg role="img" aria-label="美國公債殖利率曲線，單位百分比，數據詳見下表" viewBox="0 0 422 190" style="height:auto;font-size:13px" fill="#aac4d9" text-anchor="middle">'+grid+'<path d="'+line+'" fill="none" stroke="#55e1cf" stroke-width="2.6" stroke-linejoin="round"/>'+points+'</svg></div>'
 }
+const key='gmm.v2.formulas.1'
+let book=[],pair=0,months=[],draft=null
+try{const b=JSON.parse(localStorage.getItem(key));if(Array.isArray(b))book=b}catch{}
+const pairs=[["臺指期", "TAIFEX_TX", "TAIFEX_MTX", "direct"], ["S&P 500", "TAIFEX_SPF", "CME_MES", "direct"], ["Nasdaq-100", "TAIFEX_UNF", "CME_MNQ", "direct"], ["Dow Jones", "TAIFEX_UDF", "CBOT_MYM", "direct"], ["PHLX Semiconductor", "TAIFEX_SXF", "CME_SOX", "direct"], ["TOPIX", "TAIFEX_TJF", "JPX_MINI_TOPIX", "direct"], ["FTSE 100", "TAIFEX_F1F", "ICE_Z", "direct"], ["USD/CNH", "TAIFEX_RHF", "CME_CNH", "direct"], ["EUR/USD", "TAIFEX_XEF", "CME_6E", "direct"], ["USD/JPY vs JPY/USD", "TAIFEX_XJF", "CME_6J", "inverse"], ["GBP/USD", "TAIFEX_XBF", "CME_6B", "direct"], ["AUD/USD", "TAIFEX_XAF", "CME_6A", "direct"], ["黃金（美元計價）", "TAIFEX_GDF", "COMEX_MGC", "direct"], ["黃金（新台幣計價）", "TAIFEX_TGF", "COMEX_MGC_TWD", "conversion"], ["Brent 原油", "TAIFEX_BRF", "ICE_BRENT_MINI", "direct"]]
+const button=(action,label)=>'<button type="button" data-action="'+action+'">'+label+'</button>'
+const options=(a,v)=>a.map((x,i)=>'<option value="'+i+'" '+(i===v?'selected':'')+'>'+esc(x)+'</option>').join('')
+function legs(){
+ const products={}
+ for(const [k,p] of Object.entries(data[5]?.products||{}))products['TAIFEX_'+k]=p
+ return {...products,...data[0]?.products}
+}
+function quotesMap(){
+ const m=new Map()
+ for(const q of Object.values(data[0]?.indices||{}))m.set(q.id+'.LAST',q.last)
+ for(const q of data[1]?.quotes||[]){
+ const k=q.pair.replace('/','_')
+ for(const f of ['bid','ask','mid'])m.set(k+'.'+f.toUpperCase(),q[f])
+ for(const [t,v] of Object.entries(q.forwards||{}))m.set(k+'_'+t+'.POINTS',v.mid)
+ }
+ for(const q of data[3]?.ust||[])m.set('UST_'+q.tenor,q.yield)
+ for(const q of Object.values(data[2]?.commodities||{})){m.set(q.id+'.SPOT',q.spot?.last);m.set(q.id+'.FUT',q.future?.last)}
+ m.set('USD_TWD_SPOT',data[4]?.spot?.bid)
+ for(const [id,p] of Object.entries(legs()))for(const c of p.contracts||[]){
+ for(const f of ['BID','ASK','LAST']){
+ const v=c[f.toLowerCase()]
+ m.set(id+'_'+c.month+'.'+f,v)
+ if(c.month===p.defaultMonth)m.set(id+'.'+f,v)
+ }}
+ const j=legs(),left=j.TAIFEX_XJF?.contracts||[],right=j.CME_6J?.contracts||[]
+ left.filter(c=>right.some(r=>r.month===c.month)).sort((a,b)=>a.month-b.month).slice(0,2).forEach((c,i)=>{
+ for(const k of ['TAIFEX_XJF','CME_6J'])for(const f of ['BID','ASK','LAST'])m.set(k+(i?'_NEXT.':'_NEAR.')+f,m.get(k+'_'+c.month+'.'+f))
+ })
+ return m
+}
+function calculate(expr,list,prices){
+ let budget=1500,missing=new Set(),memo=new Map()
+ function parse(s,stack){
+ if(typeof s!=='string'||!s.trim()||s.length>600)throw Error('請輸入 1 至 600 字的公式')
+ const tokens=s.toUpperCase().match(/[A-Z_][A-Z0-9_.]*|(?:\d+\.?\d*|\.\d+)|\S/g)
+ let i=0
+ function atom(){
+ if(--budget<0||stack.length>30)throw Error('公式過長或引用過深')
+ const t=tokens[i++]
+ if(t==='('){const v=sum();if(tokens[i++]!==')')throw Error('缺少右括號');return v}
+ if(t==='-'||t==='+')return (t==='-'?-1:1)*atom()
+ if(finite(Number(t)))return Number(t)
+ if(!t||!/^[_A-Z]/.test(t))throw Error('請檢查運算符號')
+ if(prices.has(t)&&finite(prices.get(t)))return prices.get(t)
+ const q=list.find(x=>x.symbol===t)
+ if(!q){missing.add(t);return NaN}
+ if(stack.includes(t))throw Error('循環引用 '+t)
+ if(!memo.has(t))memo.set(t,parse(q.formula,[...stack,t]))
+ return memo.get(t)
+ }
+ function product(){let v=atom();while(['*','/'].includes(tokens[i])){const op=tokens[i++],w=atom();if(op==='/'&&w===0)throw Error('除數為零');v=op==='*'?v*w:v/w}return v}
+ function sum(){let v=product();while(['+','-'].includes(tokens[i])){const op=tokens[i++],w=product();v=op==='+'?v+w:v-w}return v}
+ const v=sum();if(i!==tokens.length)throw Error('請檢查括號或缺少的運算符號');return v
+ }
+ const v=parse(expr,[])
+ if(missing.size)return '待報價或未支援 · '+[...missing].join(', ')
+ if(!finite(v))throw Error('結果超出範圍')
+ return v.toLocaleString('en-US',{maximumFractionDigits:8})
+}
+function writeBook(next){
+ try{localStorage.setItem(key,JSON.stringify(next));book=next;return true}catch{alert('無法儲存，請檢查瀏覽器儲存權限');return false}
+}
+function library(){
+ const kind=tab===6?'index':'indicator',title=tab===6?'我的指數':'自訂指標',m=quotesMap()
+ const keys=[...m.keys(),...book.filter(q=>q.symbol).map(q=>q.symbol)]
+ function result(q,list=book){
+ try{return [q.formula,q.secondaryFormula].filter(Boolean).map(s=>calculate(s,list,m)).join(' ／ ')||'尚未輸入公式'}catch(e){return e.message}
+ }
+ const rows=book.map((q,i)=>q.kind===kind?'<article><small>'+esc(q.symbol||'指標')+'</small><h3>'+esc(q.name)+'</h3><b>'+esc(result(q))+'</b><p>'+esc(q.formula)+(q.secondaryFormula?'<br>'+esc(q.secondaryFormula):'')+'</p>'+button('edit'+i,'編輯')+' '+button('del'+i,'刪除')+'</article>':'').join('')
+ $('.grid').innerHTML='<section class="wide lab"><div class="line"><h2>'+title+'</h2>'+button('new','＋ 新增')+button('copy','從原版匯入')+button('backup','備份全部')+button('read','讀取備份')+'<input hidden type="file" accept=".json" id="file"></div><p>僅存於此瀏覽器。各市場報價時間可能不同，計算結果僅供參考。引用雙向指數時使用第一式。</p><div id="editor"></div><div class="tiles">'+(rows||'<p>尚未建立。點選「新增」可從範例開始。</p>')+'</div></section>'
+ function edit(i){
+ const q=book[i]||{name:kind==='index'?'美元交叉匯率 EUR/JPY':'美債 10Y − 2Y（bp）',symbol:'EURJPY_REF',formula:kind==='index'?'EUR_USD.MID * USD_JPY.MID':'(UST_10Y - UST_2Y) * 100'}
+ $('#editor').innerHTML='<article><label>名稱<input id="nm" maxlength="80"></label><label '+(kind==='index'?'':'hidden')+'>代號<input id="sym" maxlength="40"></label><label>插入行情或指數<select id="ins"></select></label><input id="filter" placeholder="搜尋代號，例如 TX、UST、JPY"><div class="line">'+button('insert','插入第一式')+button('second','插入第二式')+'</div><label>公式 · 支援 + − × ÷，請輸入 + - * / 及括號<textarea id="expr"></textarea></label><label>第二式（選填）<textarea id="alt"></textarea></label><p>UST 單位為百分點，POINTS 使用來源原始點數。未指定月份的期貨使用來源預設月。</p><b id="preview"></b>'+button('save','儲存')+' '+button('cancel','取消')+'</article>'
+ $('#nm').value=q.name;$('#sym').value=q.symbol||'';$('#expr').value=q.formula;$('#alt').value=q.secondaryFormula||''
+ let subset
+ function filter(){subset=keys.filter(k=>k.includes($('#filter').value.toUpperCase()));$('#ins').innerHTML=options(subset,0)}
+ filter();$('#filter').oninput=filter
+ function preview(save){
+ const item={kind,name:$('#nm').value.trim(),symbol:kind==='index'?$('#sym').value.trim().toUpperCase():'',formula:$('#expr').value.trim(),secondaryFormula:$('#alt').value.trim()}
+ const next=book.slice();next[i]=item
+ try{
+ if(!item.name)throw Error('請填名稱')
+ if(kind==='index'&&(!/^[A-Z_][A-Z0-9_]{0,39}$/.test(item.symbol)||m.has(item.symbol)||book.some((x,j)=>j!==i&&x.symbol===item.symbol)))throw Error('代號須為不重複的英文字母、底線或數字，不能以數字開頭')
+ if(q.symbol&&book[i]&&item.symbol!==q.symbol)throw Error('為保留引用，請沿用原代號')
+ const values=[calculate(item.formula,next,m)]
+ if(item.secondaryFormula)values.push(calculate(item.secondaryFormula,next,m))
+ $('#preview').textContent=values.join(' ／ ')
+ if(save&&writeBook(next))library()
+ }catch(e){$('#preview').textContent=e.message}
+ }
+ $('#editor').oninput=()=>preview(false)
+ $('#editor').onclick=e=>{
+ const a=e.target.dataset.action
+ if(a==='save')preview(true)
+ if(a==='cancel')library()
+ if((a==='insert'||a==='second')&&subset.length){const el=$(a==='insert'?'#expr':'#alt');el.setRangeText(subset[$('#ins').selectedIndex],el.selectionStart,el.selectionEnd,'end');el.focus();preview(false)}
+ }
+ preview(false)
+ }
+ function importItems(d){
+ const next=book.slice(),items=[],skip=[]
+ for(const [k,arr] of [['index',d.customIndexLibrary],['indicator',d.indicators]]){
+ if(!Array.isArray(arr))continue
+ for(const x of arr){
+ const symbol=k==='index'?String(x?.symbol||'').toUpperCase():''
+ const name=String(x?.name||x?.label||symbol||'指標')
+ if(typeof x?.formula!=='string'||!x.formula.trim()||x.formula.length>600||(k==='index'&&(!/^[A-Z_][A-Z0-9_]{0,39}$/.test(symbol)||m.has(symbol)))||next.some(y=>y.kind===k&&(symbol?y.symbol===symbol:y.name===name&&y.formula===x.formula))){skip.push(name);continue}
+ const item={kind:k,name,symbol,formula:x.formula,secondaryFormula:String(x.secondaryFormula||'')}
+ next.push(item);items.push(item)
+ }}
+ if(!items.length)return alert('沒有可新增的公式，已略過重複或格式不符的項目 '+skip.length+' 筆。')
+ $('#editor').innerHTML='<article>將新增 '+items.length+' 筆，略過 '+skip.length+' 筆。只複製名稱、代號及公式，不含警示、模式和歷史。<p>'+items.map(x=>esc(x.name)+' · '+esc(result(x,next))).join('<br>')+'</p>'+button('yes','確認複製')+' '+button('cancel','取消')+'</article>'
+ $('#editor').oninput=null
+ $('#editor').onclick=e=>{const a=e.target.dataset.action;if(a==='cancel'||a==='yes'&&writeBook(next))library()}
+ }
+ $('#file').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>2000000)throw Error();importItems(JSON.parse(await f.text()))}catch{alert('請選擇 2 MB 以內的 JSON 備份')}}
+ $('.lab').onclick=e=>{
+ const a=e.target.dataset.action||'',i=Number(a.slice(4))
+ if(a==='new')edit(book.length)
+ if(a.startsWith('edit'))edit(i)
+ if(a.startsWith('del')){const j=Number(a.slice(3));if(confirm('刪除 '+book[j].name+'？引用它的公式將缺值。')&&writeBook(book.filter((x,n)=>n!==j)))library()}
+ if(a==='copy')try{importItems({customIndexLibrary:JSON.parse(localStorage.getItem('gmmCustomIndexLibraryV1')),indicators:JSON.parse(localStorage.getItem('gmmCustomIndicatorsV1'))})}catch{alert('原版資料無法讀取')}
+ if(a==='read')$('#file').click()
+ if(a==='backup'){const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify({customIndexLibrary:book.filter(x=>x.kind==='index'),indicators:book.filter(x=>x.kind==='indicator')})],{type:'application/json'}));link.download='GMM-V2.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)}
+ }
+}
+function futures(){
+ const [name,a,b,mode]=pairs[pair],p=legs()
+ const sets=[a,b].map(k=>(p[k]?.contracts||[]).filter(c=>/^\d{6}$/.test(c.month)).sort((x,y)=>String(x.month).localeCompare(String(y.month))))
+ const common=sets[0].find(c=>sets[1].some(d=>d.month===c.month))?.month
+ const chosen=sets.map((s,i)=>s.find(c=>c.month===months[i])||s.find(c=>c.month===common)||s[0])
+ const [x,y]=chosen
+ const same=x&&y&&x.month===y.month
+ const comparable=same&&mode!=='conversion'&&a!=='TAIFEX_BRF'&&finite(x.last)&&finite(y.last)&&y.last>0
+ const adjusted=comparable?(mode==='inverse'?1/y.last:y.last):null
+ const fmt=v=>num(v,name.includes('/')?6:2)
+ const choices='<div class="line"><label>商品<select id="pair">'+options(pairs.map(r=>r[0]),pair)+'</select></label>'+sets.map((s,i)=>'<label>'+esc([a,b][i])+'<select id="leg'+i+'">'+(options(s.map(c=>c.month),s.indexOf(chosen[i]))||'<option>無合約</option>')+'</select></label>').join('')+button('auto','自動配對')+'</div>'
+ const info=comparable?'左腿 − '+(mode==='inverse'?'右腿倒數（'+fmt(adjusted)+'）':'右腿')+'　'+fmt(x.last-adjusted):!x||!y?'缺少合約資料':!same?'跨月 · 暫不計算價差':mode==='conversion'||a==='TAIFEX_BRF'?'幣別或單位不同 · 暫不計算價差':'缺少成交價'
+ $('.grid').innerHTML='<section class="wide lab"><h2>期貨比較</h2>'+choices+'<article><small>'+ (same?'同月合約':'合約檢查')+' · 非同步參考價</small><b>'+esc(info)+'</b></article><p>自動選取最早共同掛牌月。表格為原始報價，台灣採期交所日報，海外採延遲或日資料，未計成本。請核對交易日期及到期狀態。</p></section>'+panel('合約報價','商品|月份|Bid|Ask|成交|結算|日期或台北時間',chosen.map((c,i)=>[esc([a,b][i]),esc(c?.month),fmt(c?.bid),fmt(c?.ask),fmt(c?.last),fmt(c?.settlement),esc(c?.date||stamp(c?.timestamp))]),'缺值不以結算價替代。')
+ $('#pair').onchange=e=>{pair=+e.target.value;months=[];futures()}
+ sets.forEach((s,i)=>$('#leg'+i).onchange=e=>{months=chosen.map(c=>c?.month);months[i]=s[e.target.value].month;futures()})
+ $('.lab button').onclick=()=>{months=[];futures()}
+ const specs={"TAIFEX_TX": [200.0, 1.0, "TWD"], "TAIFEX_MTX": [50.0, 1.0, "TWD"], "TAIFEX_SPF": [200.0, 0.25, "TWD"], "CME_MES": [5.0, 0.25, "USD"], "TAIFEX_UNF": [50.0, 1.0, "TWD"], "CME_MNQ": [2.0, 0.25, "USD"], "TAIFEX_UDF": [20.0, 1.0, "TWD"], "CBOT_MYM": [0.5, 1.0, "USD"], "TAIFEX_SXF": [80.0, 0.5, "TWD"], "CME_SOX": [25.0, 0.5, "USD"], "TAIFEX_TJF": [200.0, 0.25, "TWD"], "JPX_MINI_TOPIX": [1000.0, 0.25, "JPY"], "JPX_NIKKEI225_MINI": [100.0, 5.0, "JPY"], "TAIFEX_F1F": [50.0, 1.0, "TWD"], "ICE_Z": [10.0, 0.5, "GBP"], "TAIFEX_RHF": [100000.0, 0.0001, "CNH"], "CME_CNH": [100000.0, 0.0001, "CNH"], "TAIFEX_XEF": [20000.0, 0.0001, "USD"], "CME_6E": [125000.0, 5e-05, "USD"], "TAIFEX_XJF": [20000.0, 0.01, "JPY"], "CME_6J": [12500000.0, 5e-07, "USD"], "TAIFEX_XBF": [20000.0, 0.0001, "USD"], "CME_6B": [62500.0, 0.0001, "USD"], "TAIFEX_XAF": [25000.0, 0.0001, "USD"], "CME_6A": [100000.0, 0.0001, "USD"], "TAIFEX_GDF": [1.0, 0.1, "USD"], "COMEX_MGC": [10.0, 0.1, "USD"], "TAIFEX_TGF": [10.0, 0.5, "TWD"], "COMEX_MGC_TWD": [10.0, 0.1, "USD"], "TAIFEX_BRF": [200.0, 0.5, "TWD"], "ICE_BRENT_MINI": [100.0, 0.001, "USD"]}
+ const input=(id,label,value)=>'<label>'+label+'<input type="number" min="0" step="any" id="'+id+'" value="'+value+'"></label>'
+ $('.grid').insertAdjacentHTML('beforeend','<section class="wide lab"><h2>合約規格與來回成本</h2><p>乘數與最小跳動沿用原版設定，尚未逐項核對最新交易所規格，可直接調整。請以各腿計價幣別填寫每口單邊費稅，滑價填來回合計跳數。切換商品或月份後重設。</p><div class="tiles">'+[a,b].map((k,i)=>{
+ const [mul,tick,ccy]=specs[k]||['','','']
+ return '<article>'+esc(k)+' · '+esc(ccy)+'<div class="line">'+input('mul'+i,'乘數',mul)+input('tick'+i,'最小跳動',tick)+input('qty'+i,'口數',1)+input('fee'+i,'單邊費稅','')+input('slip'+i,'來回滑價（跳）',0)+'</div><small id="tickval'+i+'"></small><b id="cost'+i+'"></b></article>'
+ }).join('')+'</div></section>')
+ function costs(){
+ for(const i of [0,1]){
+ const [mul,tick,qty,fee,slip]=['mul','tick','qty','fee','slip'].map(k=>$('#'+k+i).valueAsNumber)
+ const tv=mul>0&&tick>0?mul*tick:NaN
+ $('#tickval'+i).textContent='每跳價值 '+num(tv,5)
+ $('#cost'+i).textContent=fee>=0&&slip>=0&&Number.isInteger(qty)&&qty>0&&finite(tv)?'來回 '+num((fee*2+slip*tv)*qty,4)+' '+specs[[a,b][i]][2]:'待填有效費稅與規格'
+ }}
+ $('.grid section:last-child').oninput=costs
+ costs()
+}
+
 function render(){
+ $('.cards').style.display=tab>=6?'none':'grid'
+ $('h1').textContent=tab>=6?'市場分析工具':'全球市場總覽'
+ if(tab>=6)return tab===8?futures():library()
+
  const [eq,fx,cm,rt,tw]=data,idx=eq?.indices||{},ust=rt?.ust||[],cc=Object.values(cm?.commodities||{}),quotes=fx?.quotes||[]
  const time=i=>'產檔 '+stamp(data[i]?.meta?.generatedAt)
  $('.cards').innerHTML=['TAIEX','SPX','NDX','SOX'].map((id,i)=>{
@@ -68,12 +245,14 @@ function render(){
  ()=>panel('外匯遠期點數','貨幣對|1M|3M|6M|1Y',quotes.map(q=>[esc(q.pair),...['1M','3M','6M','1Y'].map(t=>num(q.forwards?.[t]?.mid))]),'來源原始點數中價 · '+time(1))]
  $('.grid').innerHTML=[[0,1,2,3],[0],[1,6],[2],[3,5],[4]][tab].map(i=>panes[i]()).join('')
 }
-;['總覽',...names].forEach((name,i)=>{
+;['總覽',...names.slice(0,5),'我的指數','自訂指標','期貨比較'].forEach((name,i)=>{
  const b=document.createElement('button');b.textContent=name;b.classList.toggle('active',!i)
- b.onclick=()=>{tab=i;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));render()}
+ b.onclick=()=>{if(!leave())return;tab=i;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));render()}
  $('nav').append(b)
 })
+function leave(){return !$('#expr')||confirm('離開編輯會捨棄未儲存變更，繼續嗎？')}
 async function refresh(){
+ if(!leave())return
  $('#refresh').disabled=true
  $('#status').textContent='正在讀取行情…'
  try{
@@ -82,12 +261,12 @@ async function refresh(){
  const r=await fetch('../data/'+f+'.json',{cache:'no-store',signal:AbortSignal.timeout(12000)})
  if(!r.ok)return null
  const d=await r.json()
- return [()=>d.indices,()=>Array.isArray(d.quotes),()=>d.commodities,()=>Array.isArray(d.ust)&&Array.isArray(d.policyRates),()=>d.onshore||d.offshore][i]()?d:null
+ return [()=>d.indices,()=>Array.isArray(d.quotes),()=>d.commodities,()=>Array.isArray(d.ust)&&Array.isArray(d.policyRates),()=>d.onshore||d.offshore,()=>d.products][i]()?d:null
  }catch{return null}
  }))
  const old=d=>!(Date.now()-Date.parse(d?.meta?.generatedAt)<172800000)
  const issues=names.filter((_,i)=>old(data[i]))
- $('#status').textContent='台北 '+stamp(new Date().toISOString())+' 讀取 · '+data.filter(Boolean).length+'/5 份資料檔 · '+(issues.length?'缺檔、時間不明或逾 48 小時：'+issues.join('、'):'含延遲及日資料')
+ $('#status').textContent='台北 '+stamp(new Date().toISOString())+' 讀取 · '+data.filter(Boolean).length+'/6 份資料檔 · '+(issues.length?'缺檔、時間不明或逾 48 小時：'+issues.join('、'):'含延遲及日資料')
  $('#status').className=issues.length?'warn':''
  $('#sources').innerHTML=data.map((d,i)=>'<div>'+names[i]+' · '+stamp(d?.meta?.generatedAt)+' · '+esc(d?.meta?.source||d?.onshore?.source||'無資料')+'</div>').join('')
  render()
