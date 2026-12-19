@@ -393,7 +393,15 @@ function energy(){
 }
 const tenors=['1W','1M','3M','6M','1Y'],palette=['#50e4cc','#ffc071','#b5a0ff']
 
-let localPoints=null
+const pointsKey='gmm.v2.usdtwd.import.1'
+let localPoints=null,pointStatus=''
+try{
+ const saved=JSON.parse(localStorage.getItem(pointsKey))
+ if(saved && typeof saved.time==='string' && [1,100,1000,10000].includes(saved.unit) && saved.points && Object.keys(saved.points).length && Object.entries(saved.points).every(([t,v])=>tenors.includes(t)&&Number.isFinite(v)&&Math.abs(v)<=5)){
+ localPoints=saved
+ pointStatus='已還原上次匯入的點數，請留意匯入時間。'
+ }
+}catch{pointStatus='無法讀取本機紀錄，仍可手動匯入。'}
 function readPoints(raw,divisor){
  const points={}
  for(const line of raw.replace(/[−–]/g,'-').split(/\r?\n/)){
@@ -411,8 +419,10 @@ function readPoints(raw,divisor){
 }
 function mountPoints(bank){
  const host=$('#localCompare')
- host.innerHTML='<div class="line"><strong>境內點數比對</strong><button id="readPoints">一鍵取價 · 讀取剪貼簿</button><button id="clearPoints">清除</button></div><small>先複製可使用的報價。預設以元計，僅供本頁比對，重新整理即清除。</small><details id="pasteOptions"><summary>手動貼上或調整單位</summary><label>每點 <select id="pointUnit"><option value="1">1 元</option><option value="100">0.01 元</option><option value="1000">0.001 元</option><option value="10000">0.0001 元</option></select></label><p>每行填天期與 Mid 或 Bid Ask，支援 1W、1M、3M、6M、1Y。請勿使用千分位。</p><textarea style="width:100%;box-sizing:border-box" rows="3" id="pointText" aria-label="境內點數" placeholder="1M -0.080 -0.070&#10;3M -0.210"></textarea><button id="applyPoints">套用比對</button></details><p role="status" id="pointNotice"></p><div id="pointResult"></div>'
+ host.innerHTML='<div class="line"><strong>境內點數比對</strong><button id="readPoints">一鍵取價 · 讀取剪貼簿</button><button id="clearPoints">清除</button></div><small>先複製可使用的報價。此瀏覽器只保存最近一次成功匯入的點數與單位。</small><details id="pasteOptions"><summary>手動貼上或調整單位</summary><label>每點 <select id="pointUnit"><option value="1">1 元</option><option value="100">0.01 元</option><option value="1000">0.001 元</option><option value="10000">0.0001 元</option></select></label><p>每行填天期與 Mid 或 Bid Ask，支援 1W、1M、3M、6M、1Y。請勿使用千分位。</p><textarea style="width:100%;box-sizing:border-box" rows="3" id="pointText" aria-label="境內點數" placeholder="1M -0.080 -0.070&#10;3M -0.210"></textarea><button id="applyPoints">套用比對</button></details><p role="status" id="pointNotice"></p><div id="pointResult"></div>'
  const notice=$('#pointNotice'),options=$('#pasteOptions'),field=$('#pointText')
+ notice.textContent=pointStatus
+ if(localPoints)$('#pointUnit').value=String(localPoints.unit)
  function show(){
  const out=$('#pointResult')
  if(!localPoints){out.replaceChildren();return}
@@ -424,12 +434,19 @@ function mountPoints(bank){
  try{
  const unit=Number($('#pointUnit').value),points=readPoints(raw,unit)
  localPoints={points,unit,time:new Date().toLocaleString('zh-TW')}
- field.value='';options.open=false;notice.textContent='已匯入 '+Object.keys(points).length+' 個天期';show()
+ field.value='';options.open=false;try{
+ localStorage.setItem(pointsKey,JSON.stringify(localPoints))
+ pointStatus='已匯入 '+Object.keys(points).length+' 個天期並儲存於此瀏覽器。'
+ }catch{pointStatus='本次匯入未能儲存，重開可能顯示舊資料。'}
+ notice.textContent=pointStatus;show()
  }catch(e){options.open=true;notice.textContent=e.message+(localPoints?' 仍顯示上次結果。':'')}
  }
  $('#readPoints').onclick=async()=>{try{const raw=await navigator.clipboard.readText();if(host.isConnected)apply(raw)}catch{options.open=true;notice.textContent='無法讀取剪貼簿，請手動貼上。';field.focus()}}
  $('#applyPoints').onclick=()=>apply(field.value)
- $('#clearPoints').onclick=()=>{localPoints=null;field.value='';notice.textContent='';show()}
+ $('#clearPoints').onclick=()=>{localPoints=null;field.value='';$('#pointUnit').value='1'
+ try{localStorage.removeItem(pointsKey);pointStatus='已清除本機匯入紀錄。'}
+ catch{pointStatus='已清空畫面，但無法刪除本機紀錄。'}
+ notice.textContent=pointStatus;show()}
  show()
 }
 
