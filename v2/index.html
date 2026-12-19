@@ -18,10 +18,32 @@ input,select,textarea{display:block;background:#14293d;color:white;border:1px so
 #compare table{table-layout:fixed}#compare td,#compare th{white-space:normal;overflow-wrap:anywhere;padding:9px 5px}#compare th:first-child{width:28%}#compare tr:nth-last-child(-n+3){color:#60e2ce;background:#10283a}#sizing button:disabled{opacity:.45;cursor:default}#sizing article{min-width:0}.fees table{table-layout:fixed}.fees td,.fees th{padding:4px 6px;white-space:normal;overflow-wrap:anywhere}.fees th{font-size:14px}.fees tr:first-child th{padding-block:9px}.fees input{margin:0;text-align:right;padding:6px;min-width:0;appearance:textfield}.fees input::-webkit-inner-spin-button{appearance:none}.fees strong{font-size:15px;color:#59e1cc}.fees tr:last-child td{padding-block:9px}.fees details{margin:6px 0}.fees summary{color:#92d6ff;padding:5px 0}@media(max-width:600px){.fees td,.fees th{font-size:12px;padding:3px}.fees strong{font-size:13px}.fees input{padding:8px 3px}}
 #editor{scroll-margin-top:12px}#composer .line{gap:6px;margin:8px 0}#composer button{padding:8px 11px;min-height:42px}#ops button{font-size:17px}#pickList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:6px;max-height:232px;overflow:auto}#pickList button{text-align:left;overflow-wrap:anywhere}#pickList small{display:block;color:inherit;opacity:.82;font-size:12px;margin-top:4px}#liveValue{background:#0b2031;color:#69efdb;padding:10px;border-radius:8px}#composer textarea{margin-bottom:6px}@media(max-width:560px){#pickList{grid-template-columns:repeat(2,minmax(0,1fr))}#composer button{padding:7px;font-size:14px}#ops button{min-width:36px}}
 #ruleSummary{display:block;width:100%;text-align:left;border-color:#dd9851;color:#ffca83;background:#37291d;overflow-wrap:anywhere;margin:0 0 12px}#ruleSummary[hidden]{display:none}#ruleLive{background:#0b2031;padding:12px;border-radius:8px;margin-bottom:12px}#ruleForm select{max-width:100%}#ruleForm{scroll-margin-top:14px}
+#startGuide[hidden]{display:none}#startGuide{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+#startGuide button{text-align:left;white-space:normal;padding:14px;border-left:3px solid #59e1cc}
+#startGuide small{display:block;margin-top:4px;color:inherit;opacity:.86;line-height:1.5}
+#startGuide button+button{border-left-color:#90b8ff}
+button.primary{background:#59e1cc;color:#062630;font-weight:700}
+button.quoteWatch{font-size:13px;margin-left:8px;padding:6px 10px;min-height:36px;color:#77e4d7}
+button.quoteWatch:hover{color:#062630}
+.lab .manage{margin:6px 0 10px;font-size:14px}
+.lab .manage summary{padding:6px 0;cursor:pointer}
+#savedMsg:not(:empty){background:#123834;color:#8bf5df;padding:12px;margin:10px 0;overflow-wrap:anywhere;border-radius:9px}
+#editor article{min-width:0}
+#editor button{min-height:42px}
+#editor #preview{font-size:16px;line-height:1.5}
+#editor #ruleLive{margin-top:6px}
+#editor .line{gap:8px}
+#editor .line label{flex:1 1 200px}
+#editor .line label select{max-width:100%}
+#editor #ruleName{max-width:100%}
+#editor .steps{font-size:15px;color:#76e8dc;margin:14px 0 8px}
+#editor #ruleForm h3{margin-top:0}
+#editor #composer button{touch-action:manipulation}
+@media(max-width:600px){#startGuide{grid-template-columns:1fr}#startGuide button{padding:10px 12px}nav button{padding:10px 4px;font-size:14px;min-height:44px;white-space:nowrap}#editor .line label{flex-basis:100%}#editor article{padding:10px}#editor #ops button{min-height:42px}#editor #recipes button{font-size:13px}}
 </style>
 <main><header><strong>Global Market Monitor</strong><em>V2.0 BETA 8</em><a href="../">原版首頁 ↗</a><button id="refresh">↻ 更新資料</button></header>
 <h1>全球市場總覽</h1><p id="status" role="status">正在讀取行情…</p>
-<div class="cards"></div><nav></nav><button hidden id="ruleSummary" role="status"></button><div id="modes" class="line" style="margin-bottom:12px"></div><div class="grid"></div><details><summary>資料來源與產檔時間</summary><div id="sources"></div></details>
+<div class="cards"></div><nav></nav><div id="startGuide" hidden></div><button hidden id="ruleSummary" role="status"></button><div id="modes" class="line" style="margin-bottom:12px"></div><div class="grid"></div><details><summary>資料來源與產檔時間</summary><div id="sources"></div></details>
 <p>時間以台北時間顯示。產檔時間與成交時間可能不同，超過 48 小時會提示，含休市日。行情僅供參考，缺值以 — 表示。</p></main>
 <script>
 const $=s=>document.querySelector(s),finite=Number.isFinite,esc=x=>String(x??'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -68,7 +90,7 @@ const key='gmm.v2.formulas.1'
 let book=[],pair=0,months=[],draft=null
 try{const b=JSON.parse(localStorage.getItem(key));if(Array.isArray(b))book=b}catch{}
 const pairs=[["臺指期", "TAIFEX_TX", "TAIFEX_MTX", "direct"], ["S&P 500", "TAIFEX_SPF", "CME_MES", "direct"], ["Nasdaq-100", "TAIFEX_UNF", "CME_MNQ", "direct"], ["Dow Jones", "TAIFEX_UDF", "CBOT_MYM", "direct"], ["PHLX Semiconductor", "TAIFEX_SXF", "CME_SOX", "direct"], ["TOPIX", "TAIFEX_TJF", "JPX_MINI_TOPIX", "direct"], ["FTSE 100", "TAIFEX_F1F", "ICE_Z", "direct"], ["USD/CNH", "TAIFEX_RHF", "CME_CNH", "direct"], ["EUR/USD", "TAIFEX_XEF", "CME_6E", "direct"], ["USD/JPY vs JPY/USD", "TAIFEX_XJF", "CME_6J", "inverse"], ["GBP/USD", "TAIFEX_XBF", "CME_6B", "direct"], ["AUD/USD", "TAIFEX_XAF", "CME_6A", "direct"], ["黃金（美元計價）", "TAIFEX_GDF", "COMEX_MGC", "direct"], ["黃金（新台幣計價）", "TAIFEX_TGF", "COMEX_MGC_TWD", "conversion"], ["Brent 原油", "TAIFEX_BRF", "ICE_BRENT_MINI", "direct"]]
-const button=(action,label)=>'<button type="button" data-action="'+action+'">'+label+'</button>'
+const button=(action,label)=>'<button type="button" class="'+(['new','save','saveRule','yes'].includes(action)?'primary':'')+'" data-action="'+action+'">'+label+'</button>'
 const options=(a,v)=>a.map((x,i)=>'<option value="'+i+'" '+(i===v?'selected':'')+'>'+esc(x)+'</option>').join('')
 function legs(){
  const products={}
@@ -248,6 +270,7 @@ function ruleCard(q,i,m){
 }
 function editRule(i,m){
  const host=$('#editor'),indices=watchList(m)
+ $('#savedMsg').textContent=''
  const orig=book[i],r=orig?.rule||{op:'',c:0}
  for(const symbol of [r.a,r.b,r.ref])if(symbol&&!indices.some(x=>x.symbol===symbol))indices.push({symbol,name:symbol,group:'暫無報價'})
  if(!indices.length){host.textContent='暫無可用標的，請重新整理行情。';return}
@@ -257,7 +280,7 @@ function editRule(i,m){
  return '<option value="'+esc(x.symbol)+'">'+esc(x.name)+(x.group==='我的指數'?' · '+esc(x.symbol):'')+' · '+esc(v)+'</option>'
  }).join('')+'</optgroup>').join('')
  const opts=arr=>arr.map((v,j)=>'<option value="'+j+'">'+v+'</option>').join('')
- host.innerHTML='<article id="ruleForm"><h3>設定行情警訊</h3><div class="line"><label>監控標的 A<select id="ruleA">'+picks+'</select></label><label>運算方式<select id="ruleOp">'+opts(opText)+'</select></label><label id="wrapB">監控標的 B<select id="ruleB">'+picks+'</select></label></div><div class="line"><label>觸發條件<select id="ruleCond">'+opts(conditions)+'</select></label><label id="wrapLo"><span id="ruleLabel">門檻</span><input type="number" step="any" id="ruleLo"></label><label id="wrapHi">上限<input type="number" step="any" id="ruleHi"></label><label id="wrapRef">比較標的<select id="ruleRef">'+picks+'</select></label></div><div id="ruleLive" role="status"></div><label>警訊名稱（可留白，自動命名）<input maxlength="100" id="ruleName"></label>'+button('saveRule','儲存警訊')+' '+button('cancelRule','取消')+'</article>'
+ host.innerHTML='<article id="ruleForm"><h3>設定行情警訊</h3><div class="steps">1　選擇要監控的行情</div><div class="line"><label>監控標的 A<select id="ruleA">'+picks+'</select></label><label>運算方式<select id="ruleOp">'+opts(opText)+'</select></label><label id="wrapB">監控標的 B<select id="ruleB">'+picks+'</select></label></div><div class="steps">2　設定何時提醒</div><div class="line"><label>觸發條件<select id="ruleCond">'+opts(conditions)+'</select></label><label id="wrapLo"><span id="ruleLabel">門檻</span><input type="number" step="any" id="ruleLo" placeholder="輸入數值"></label><label id="wrapHi">上限<input type="number" step="any" id="ruleHi"></label><label id="wrapRef">比較標的<select id="ruleRef">'+picks+'</select></label></div><div class="steps">3　確認結果並儲存</div><div id="ruleLive" role="status"></div><p>開啟頁面或更新行情時檢查。觸發後會在各頁上方顯示，關閉網頁後不會推播。</p><label>警訊名稱（可留白，自動命名）<input maxlength="100" id="ruleName"></label>'+button('saveRule','儲存警訊')+' '+button('cancelRule','取消')+'</article>'
  const a=$('#ruleA'),b=$('#ruleB'),op=$('#ruleOp'),cond=$('#ruleCond'),ref=$('#ruleRef'),lo=$('#ruleLo'),hi=$('#ruleHi'),name=$('#ruleName'),live=$('#ruleLive')
  a.value=r.a??indices[0].symbol;b.value=r.b||indices[1]?.symbol||indices[0].symbol;ref.value=r.ref||indices[1]?.symbol||indices[0].symbol
  op.value=String(ruleOps.indexOf(r.op));cond.value=String(r.c);lo.value=r.lo??'';hi.value=r.hi??'';name.value=orig?.autoName?'':orig?.name||''
@@ -275,9 +298,10 @@ function editRule(i,m){
  live.className=state.hit?'warn':''
  live.textContent=state.desc+'　'+state.msg
  if(save){
+ if(book.some((x,j)=>j!==i&&validRule(x.rule)&&['a','op','b','c','lo','hi','ref'].every(k=>x.rule[k]===rule[k]))){live.textContent='已有相同監控條件，請直接編輯原警訊。';return}
  const next=book.slice()
  next[i]={kind:'indicator',name:name.value.trim()||state.desc,autoName:!name.value.trim(),formula:ruleFormula(rule),rule}
- if(writeBook(next))library()
+ if(writeBook(next))library(next[i].name)
  }
  }
  host.oninput=host.onchange=()=>update(false)
@@ -368,7 +392,7 @@ function fromOriginal(d,book,m){
  }
  return {added,next,skipped,same,warnings}
 }
-function library(){
+function library(saved=''){
  alertSummary()
  const kind=tab===6?'index':'indicator',title=tab===6?'我的指數':'設定監控條件',m=quotesMap()
  const keys=[...m.keys(),...book.filter(q=>q.symbol).map(q=>q.symbol)]
@@ -376,18 +400,20 @@ function library(){
  try{return [q.formula,q.secondaryFormula].filter(Boolean).map(s=>calculate(s,list,m)).join(' ／ ')||'尚未輸入公式'}catch(e){return e.message}
  }
  const rows=book.map((q,i)=>q.kind===kind?validRule(q.rule)?ruleCard(q,i,m):'<article><small>'+esc(q.symbol||'舊版公式')+'</small><h3>'+esc(q.name)+'</h3><b>'+esc(result(q))+'</b>'+limitNote(q,m)+'<p>'+esc(q.formula)+(q.secondaryFormula?'<br>'+esc(q.secondaryFormula):'')+'</p>'+button('edit'+i,'編輯')+' '+(kind==='index'?button('alertFor'+i,'設定警訊')+' ':'')+button('del'+i,'刪除')+'</article>':'').join('')
- $('.grid').innerHTML='<section class="wide lab"><div class="line"><h2>'+title+'</h2>'+button('new',kind==='index'?'＋ 建立指數':'＋ 設定警訊')+button('copy','從原版匯入')+button('backup','備份全部')+button('read','讀取備份')+'<input hidden type="file" accept=".json" id="file"></div><p>'+(kind==='index'?'組合行情並儲存公式，再到「設定監控條件」選擇觸發方式。':'直接選取即期匯率、股市指數或「我的指數」，也可將兩個標的加減乘除後設定門檻。開啟或更新行情時判斷，僅在頁面提示。')+' 雙式指數使用第一式。設定僅存於此瀏覽器。</p><div id="editor"></div><div class="tiles">'+(rows||(kind==='index'?'<p>點選「建立指數」可從範本開始。</p>':'<p>尚無警訊。例如選擇 USD/TWD 中價，設定大於 33 時提醒。</p>'))+'</div></section>'
+ $('.grid').innerHTML='<section class="wide lab"><div class="line"><h2>'+title+'</h2>'+button('new',kind==='index'?'＋ 建立指數':'＋ 設定警訊')+'</div><details class="manage"><summary>備份、還原與原版匯入</summary><div class="line">'+button('copy','從原版匯入')+button('backup','備份全部')+button('read','讀取備份')+'<input hidden type="file" accept=".json" id="file"></div></details><p>'+(kind==='index'?'組合行情並儲存公式，再到「設定監控條件」選擇觸發方式。':'直接選取即期匯率、股市指數或「我的指數」，也可將兩個標的加減乘除後設定門檻。開啟或更新行情時判斷，僅在頁面提示。')+' 雙式指數使用第一式。設定僅存於此瀏覽器。</p><div id="savedMsg" role="status"></div><div id="editor"></div><div class="tiles">'+(rows||(kind==='index'?'<p>點選「建立指數」可從範本開始。</p>':'<p>尚無警訊。例如選擇 USD/TWD 中價，設定大於 33 時提醒。</p>'))+'</div></section>'
+ if(saved){const msg=$('#savedMsg');msg.textContent='已儲存「'+saved+'」';msg.scrollIntoView?.({block:'center'})}
  if(kind==='indicator'){
  $('.grid').insertAdjacentHTML('beforeend','<section class="wide lab" id="marketStudy"></section>')
  marketStudy()
  }
  function edit(i){
+ $('#savedMsg').textContent=''
  if(kind==="indicator"&&(!book[i]||validRule(book[i].rule)))return editRule(i,m)
  $("#editor").onchange=null
  let serial=1
  while(keys.includes('IDX_'+serial))serial++
  const q=book[i]||{name:'',symbol:kind==='index'?'IDX_'+serial:'',formula:''}
- $('#editor').innerHTML='<article><div class="line"><label>名稱<input id="nm" maxlength="80" placeholder="例如 美債利差"></label><label '+(kind==='index'?'':'hidden')+'>代號 · 自動產生<input id="sym" maxlength="40" '+(book[i]?'readonly':'')+'></label></div><div id="composer"><small>套用範本，或依序點選行情、運算符號、行情</small><div class="line" id="recipes"></div><div class="line"><button id="toexpr" data-to="expr">第一式</button><button id="toalt" data-to="alt">第二式（選填）</button></div><textarea rows="2" id="expr" aria-label="第一式" placeholder="點下方商品，也可直接輸入公式"></textarea><textarea rows="2" id="alt" aria-label="第二式" placeholder="選填，可獨立設定另一個公式"></textarea><div id="ops" class="line"></div><div id="liveValue" aria-live="polite"></div><input id="filter" type="search" aria-label="搜尋全部行情" placeholder="搜尋全部，例如 黃金、美元、TX"><div id="pickTabs" class="line"></div><div id="pickList"></div></div><p>點選項目會插入游標位置。美債以百分點表示，遠期點數採原始單位，未指定月份的期貨採預設月。</p><div '+(kind==='index'&&!finite(q.lowLimit)&&!finite(q.highLimit)?'hidden':'')+'><div class="line"><label>第一式下限<input id="loLimit" type="number" step="any" placeholder="選填"></label><label>第一式上限<input id="hiLimit" type="number" step="any" placeholder="選填"></label></div><p>含上下限，行情更新時在卡片提醒。留白即可取消。</p></div><b id="preview"></b>'+button('save','儲存')+' '+button('cancel','取消')+'</article>'
+ $('#editor').innerHTML='<article><div class="line"><label>名稱<input id="nm" maxlength="80" placeholder="例如 美債利差"></label><label '+(kind==='index'?'':'hidden')+'>代號 · 可直接沿用<input id="sym" maxlength="40" '+(book[i]?'readonly':'')+'></label></div><div id="composer"><small>選擇範本，或自己組合。例：黃金現貨 → ÷ → 白銀現貨</small><div class="line" id="recipes"></div><div class="line"><button id="toexpr" data-to="expr">第一式</button><button id="toalt" data-to="alt">第二式（選填）</button></div><textarea rows="2" id="expr" aria-label="第一式" placeholder="點下方商品，也可直接輸入公式"></textarea><textarea rows="2" id="alt" aria-label="第二式" placeholder="選填，可獨立設定另一個公式"></textarea><div id="ops" class="line"></div><div id="liveValue" aria-live="polite"></div><input id="filter" type="search" aria-label="搜尋全部行情" placeholder="搜尋全部，例如 黃金、美元、TX"><div id="pickTabs" class="line"></div><div id="pickList"></div></div><p>點選項目會插入游標位置。美債以百分點表示，遠期點數採原始單位，未指定月份的期貨採預設月。</p><div '+(kind==='index'&&!finite(q.lowLimit)&&!finite(q.highLimit)?'hidden':'')+'><div class="line"><label>第一式下限<input id="loLimit" type="number" step="any" placeholder="選填"></label><label>第一式上限<input id="hiLimit" type="number" step="any" placeholder="選填"></label></div><p>含上下限，行情更新時在卡片提醒。留白即可取消。</p></div><b id="preview"></b>'+button('save','儲存')+' '+(kind==='index'?button('saveWatch','儲存並設定警訊')+' ':'')+button('cancel','取消')+'</article>'
  $('#loLimit').value=q.lowLimit??'';$('#hiLimit').value=q.highLimit??''
  $('#nm').value=q.name;$('#sym').value=q.symbol||'';$('#expr').value=q.formula;$('#alt').value=q.secondaryFormula||''
  const presets=[['美債 10Y − 2Y（bp）','(UST_10Y - UST_2Y) * 100'],['黃金白銀比','GOLD.SPOT / SILVER.SPOT'],['歐元兌日圓','EUR_USD.MID * USD_JPY.MID'],['布蘭特 − WTI','BRENT.FUT - WTI.FUT']]
@@ -441,8 +467,14 @@ function library(){
  const el=e.target.closest('button');if(!el)return
  const d=el.dataset
  if(d.group!=null){group=+d.group;$('#filter').value='';paint()}
- if(d.pick!=null)put(menu[d.pick].k)
- if(d.to)aim($('#'+d.to))
+ if(d.pick!=null){
+ const left=target.value.slice(0,target.selectionStart).trimEnd(),right=target.value.slice(target.selectionEnd).trimStart()
+ if(/[A-Za-z0-9_.)]$/.test(left)||/^[A-Za-z0-9_.(]/.test(right)){
+ $('#liveValue').textContent='兩個行情之間需要運算符號。請先點 ＋、−、× 或 ÷，或選取要替換的代號。';return
+ }
+ put(menu[d.pick].k)
+ }
+ if(d.to){aim($('#'+d.to));preview(false)}
  if(d.recipe!=null){
  const [name,formula]=presets[d.recipe]
  if(target.value&&!confirm('用範本取代目前這一式？'))return
@@ -459,7 +491,11 @@ function library(){
  }
  }
  $('#editor').scrollIntoView({block:'start'})
- function preview(save){
+ function quickOpenSaved(symbol){
+ library()
+ quickOpen(7,symbol)
+ }
+ function preview(save,andWatch=false){
  const item={kind,name:$('#nm').value.trim(),symbol:kind==='index'?$('#sym').value.trim().toUpperCase():'',formula:$('#expr').value.trim(),secondaryFormula:$('#alt').value.trim(),lowLimit:$('#loLimit').valueAsNumber,highLimit:$('#hiLimit').valueAsNumber}
  const next=book.slice();next[i]=item
  try{
@@ -467,21 +503,24 @@ function library(){
  if(item.lowLimit>=item.highLimit)throw Error('上限應高於下限')
  if(!finite(item.lowLimit))delete item.lowLimit
  if(!finite(item.highLimit))delete item.highLimit
- if(save&&!item.name)throw Error('請填名稱')
+ if(save&&!item.formula)throw Error('請選一個行情或套用範本')
+ if(save&&!item.name){$('#nm').placeholder='請先填寫名稱';$('#nm').focus();throw Error('請先填寫名稱再儲存')}
  if(kind==='index'&&(!/^[A-Z_][A-Z0-9_]{0,39}$/.test(item.symbol)||m.has(item.symbol)||book.some((x,j)=>j!==i&&x.symbol===item.symbol)))throw Error('代號須為不重複的英文字母、底線或數字，不能以數字開頭')
  if(q.symbol&&book[i]&&item.symbol!==q.symbol)throw Error('為保留引用，請沿用原代號')
  const values=[calculate(item.formula,next,m)]
  if(item.secondaryFormula)values.push(calculate(item.secondaryFormula,next,m))
  $('#preview').textContent=values.join(' ／ ')
- if(save&&writeBook(next))library()
+ if(save&&writeBook(next)){if(andWatch)quickOpenSaved(item.symbol);else library(item.name);return}
  }catch(e){$('#preview').textContent=e.message}
  $('#liveValue').textContent=!save&&!item.formula?'選取第一個行情開始組合':'試算　'+$('#preview').textContent
+ if(!save&&!item.formula)$('#preview').textContent=''
+ if(!save&&/[+*/(-]$/.test(target.value.trim())){$('#liveValue').textContent='接著選擇行情，或直接輸入數字。';$('#preview').textContent=''}
  $('#toalt').textContent=item.secondaryFormula?'第二式 · 已設定':'第二式（選填）'
  }
  $('#editor').oninput=()=>preview(false)
  $('#editor').onclick=e=>{
  const a=e.target.dataset.action
- if(a==='save')preview(true)
+ if(a==='save'||a==='saveWatch')preview(true,a==='saveWatch')
  if(a==='cancel')library()
  }
  preview(false)
@@ -517,14 +556,7 @@ function library(){
  $('.lab').onclick=e=>{
  const a=e.target.dataset.action||'',i=Number(a.slice(4))
  if((a==='new'||a.startsWith('edit'))&&($('#expr')||$('#ruleForm'))&&!confirm('放棄目前未儲存的設定？'))return
- if(a.startsWith('alertFor')){
- const symbol=book[Number(a.slice(8))]?.symbol
- if(!symbol||!leave())return
- tab=7;document.querySelectorAll('nav button').forEach((el,n)=>el.classList.toggle('active',n===7));render()
- $('#editor').parentElement.querySelector('[data-action="new"]').click()
- if($('#ruleA')){$('#ruleA').value=symbol;$('#editor').oninput()}
- return
- }
+ if(a.startsWith('alertFor')){const symbol=book[Number(a.slice(8))]?.symbol;if(symbol)quickOpen(7,symbol);return}
  if(a==='new')edit(book.length)
  if(a.startsWith('edit'))edit(i)
  if(a.startsWith('del')){const j=Number(a.slice(3));const sym=book[j].symbol;if(sym&&book.some((x,k)=>k!==j&&[x.rule?.ref,...((x.formula+' '+(x.secondaryFormula||'')).toUpperCase().match(/[A-Z_][A-Z0-9_.]*/g)||[])].includes(sym)))return alert('此指數仍被其他公式或警訊引用，請先調整引用。');if(confirm('刪除 '+book[j].name+'？引用它的公式將缺值。')&&writeBook(book.filter((x,n)=>n!==j)))library()}
@@ -886,7 +918,7 @@ function taiwan(tw){
  const asof=tw?.meta?.generatedAt
  const row=(name,s)=>'<div><small>'+name+'</small><br>'+esc(s?.source)+'<br><small>報價時間 '+esc(s?.quoteTime||s?.timestamp||'來源未提供')+'</small></div>'
  const group=(id,items)=>'<div class="line" id="'+id+'">'+items.map(v=>'<button>'+v+'</button>').join('')+'</div>'
- $('.grid').innerHTML='<section class="wide lab" id="usd"><h2>USD/TWD · 境內與境外</h2><div class="tiles">'+row(bot?'境內 · 台銀牌告推算（備援）':'境內 · Swap Points',a)+row(nd?'境外 · NDF Points':'境外',b)+'</div><p>台北產檔 '+stamp(asof)+'　<a style="color:#67dfcd" target="_blank" rel="noopener" href="https://www.investing.com/currencies/usd-twd-forward-rates">查閱 Investing.com 境內報價 ↗</a>　<a style="color:#67dfcd;display:inline-block" target="_blank" rel="noopener noreferrer" href="https://cbonds.com/indexes/85329/">Cbonds 境內日中價 ↗</a><br><small>外部報價各天期日期可能不同，匯入僅供獨立比對。</small></p>'+group('twMode',['遠期點數','遠期匯率','點數差'])+group('twSide',labels)+'<div id="twPlot"></div><div id="localCompare" style="border-top:1px solid #72859955;margin-top:12px;padding-top:12px"></div></section><section class="wide lab" id="swapStudy"></section><section class="wide lab" id="twHistory"><h2>歷史點數差 · 境外 − 境內</h2><p>NetDania NDF − 台銀牌告推算 · 依台北產檔日</p>'+group('twTerm',['1M','3M','6M'])+group('twRange',['近 10 筆','近 20 筆','全部'])+'<div id="twPast"></div></section>'
+ $('.grid').innerHTML='<section class="wide lab" id="usd"><h2>USD/TWD · 境內與境外 '+watchButton('USD_TWD.MID')+'</h2><div class="tiles">'+row(bot?'境內 · 台銀牌告推算（備援）':'境內 · Swap Points',a)+row(nd?'境外 · NDF Points':'境外',b)+'</div><p>台北產檔 '+stamp(asof)+'　<a style="color:#67dfcd" target="_blank" rel="noopener" href="https://www.investing.com/currencies/usd-twd-forward-rates">查閱 Investing.com 境內報價 ↗</a>　<a style="color:#67dfcd;display:inline-block" target="_blank" rel="noopener noreferrer" href="https://cbonds.com/indexes/85329/">Cbonds 境內日中價 ↗</a><br><small>外部報價各天期日期可能不同，匯入僅供獨立比對。</small></p>'+group('twMode',['遠期點數','遠期匯率','點數差'])+group('twSide',labels)+'<div id="twPlot"></div><div id="localCompare" style="border-top:1px solid #72859955;margin-top:12px;padding-top:12px"></div></section><section class="wide lab" id="swapStudy"></section><section class="wide lab" id="twHistory"><h2>歷史點數差 · 境外 − 境內</h2><p>NetDania NDF − 台銀牌告推算 · 依台北產檔日</p>'+group('twTerm',['1M','3M','6M'])+group('twRange',['近 10 筆','近 20 筆','全部'])+'<div id="twPast"></div></section>'
  mountPoints(bot?a:null,setupSwap(tw,bot?a:null,nd))
  const history={...twDates}
  if(bot&&nd&&localDate(asof)){
@@ -962,7 +994,38 @@ function compareRates(rt){
  $('#month').textContent='30 天前'
  draw(0)
 }
+function quickOpen(page,symbol,recipe){
+ if(!leave())return
+ tab=page
+ document.querySelectorAll('nav button').forEach((el,n)=>el.classList.toggle('active',n===page))
+ render()
+ if(page===7){
+ editRule(book.length,quotesMap())
+ const a=$('#ruleA')
+ if(a&&symbol){
+ a.value=symbol
+ $('#editor').oninput()
+ }
+ }else{
+ $('#editor').parentElement.querySelector('[data-action="new"]').click()
+ if(recipe!=null)$('#recipes button[data-recipe="'+recipe+'"]').click()
+ }
+}
+function watchButton(symbol){
+ return '<button class="quoteWatch" data-watch="'+esc(symbol)+'" aria-label="設定 '+esc(symbol)+' 警訊">監控</button>'
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-watch]')
+ if(b)quickOpen(7,b.dataset.watch)
+})
 function render(){
+ const guide=$('#startGuide')
+ guide.hidden=tab!==0
+ if(!tab){
+ guide.innerHTML='<button id="startWatch"><strong>設定價格警訊</strong><small>直接選匯率或股市指數，輸入門檻。試試 USD/TWD 中價 →</small></button><button id="startIndex"><strong>建立我的指數</strong><small>把不同商品組成公式。從美債 10 年減 2 年利差範本開始 →</small></button>'
+ $('#startWatch').onclick=()=>quickOpen(7,'USD_TWD.MID')
+ $('#startIndex').onclick=()=>quickOpen(6,null,0)
+ }
  alertSummary()
  $('#modes').hidden=tab!==8
  $('.cards').style.display=tab>=6?'none':'grid'
@@ -976,8 +1039,8 @@ function render(){
  return '<div class="card">'+['台灣加權','S&P 500','Nasdaq-100','SOX 費半'][i]+'<b>'+num(q.last)+'</b><div class="line">'+pct(q.pct)+'<small>'+stamp(q.timestamp)+'</small></div><div class="'+(q.pct>0?'up':q.pct<0?'down':'')+'">'+spark(q)+'</div></div>'
  }).join('')
  const panes=[
- ()=>panel('全球股市','指數|最新|漲跌幅|報價時間',Object.values(idx).map(q=>[esc(q.label),num(q.last),pct(q.pct),stamp(q.timestamp)]),'延遲行情 · '+time(0)),
- ()=>panel('主要外匯','貨幣對|Bid|Ask|漲跌幅',quotes.map(q=>[esc(q.pair),num(q.bid,5),num(q.ask,5),pct(q.pct)]),'公開報價 · '+time(1)),
+ ()=>panel('全球股市','指數|最新|漲跌幅|報價時間',Object.values(idx).map(q=>[esc(q.label)+watchButton(q.id+'.LAST'),num(q.last),pct(q.pct),stamp(q.timestamp)]),'延遲行情 · '+time(0)),
+ ()=>panel('主要外匯','貨幣對|Bid|Ask|漲跌幅',quotes.map(q=>[esc(q.pair)+watchButton(q.pair.replace('/','_')+'.MID'),num(q.bid,5),num(q.ask,5),pct(q.pct)]),'公開報價 · '+time(1)),
  ()=>panel('國際商品','商品|現貨|期貨|期貨漲跌',cc.map(q=>[esc(q.name),num(q.spot?.last,3),num(q.future?.last,3),pct(q.future?.pct)]),'期貨為延遲行情 · '+time(2)),
  ()=>panel('美國公債殖利率 (%)','年期|殖利率 (%)|相對 2Y (bp)',ust.map(q=>[esc(q.tenor),num(q.yield),num(finite(q.yield)&&finite(ust.find(v=>v.tenor==='2Y')?.yield)?(q.yield-ust.find(v=>v.tenor==='2Y').yield)*100:null,0)]),'美國財政部 · '+(rt?.meta?.asOf?.slice(0,10)||'—'),treasuryCurve(ust,rt?.meta?.asOf)),
  ()=>panel('USD/TWD 遠期點數','天期|境內 Mid|境外 Mid',['1W','1M','3M','6M','1Y'].map(t=>[t,num(tw?.onshore?.curve?.[t]?.mid,5),num(tw?.offshore?.curve?.[t]?.mid,5)]),'境內 '+(tw?.onshore?.source||'—')+' ／ 境外 '+(tw?.offshore?.source||'—')+'。報價基準可能不同，暫不計算價差。'+time(4)),
