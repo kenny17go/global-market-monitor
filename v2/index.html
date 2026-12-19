@@ -17,7 +17,7 @@ input,select,textarea{display:block;background:#14293d;color:white;border:1px so
 @media(max-width:600px){nav button{flex:1 0 29%}.lab{padding:10px}}
 #compare table{table-layout:fixed}#compare td,#compare th{white-space:normal;overflow-wrap:anywhere;padding:9px 5px}#compare th:first-child{width:28%}#compare tr:nth-last-child(-n+3){color:#60e2ce;background:#10283a}#sizing button:disabled{opacity:.45;cursor:default}#sizing article{min-width:0}.fees table{table-layout:fixed}.fees td,.fees th{padding:4px 6px;white-space:normal;overflow-wrap:anywhere}.fees th{font-size:14px}.fees tr:first-child th{padding-block:9px}.fees input{margin:0;text-align:right;padding:6px;min-width:0;appearance:textfield}.fees input::-webkit-inner-spin-button{appearance:none}.fees strong{font-size:15px;color:#59e1cc}.fees tr:last-child td{padding-block:9px}.fees details{margin:6px 0}.fees summary{color:#92d6ff;padding:5px 0}@media(max-width:600px){.fees td,.fees th{font-size:12px;padding:3px}.fees strong{font-size:13px}.fees input{padding:8px 3px}}
 </style>
-<main><header><strong>Global Market Monitor</strong><em>V2.0 BETA 5</em><a href="../">原版首頁 ↗</a><button id="refresh">↻ 更新資料</button></header>
+<main><header><strong>Global Market Monitor</strong><em>V2.0 BETA 6</em><a href="../">原版首頁 ↗</a><button id="refresh">↻ 更新資料</button></header>
 <h1>全球市場總覽</h1><p id="status" role="status">正在讀取行情…</p>
 <div class="cards"></div><nav></nav><div id="modes" class="line" style="margin-bottom:12px"></div><div class="grid"></div><details><summary>資料來源與產檔時間</summary><div id="sources"></div></details>
 <p>時間以台北時間顯示。產檔時間與成交時間可能不同，超過 48 小時會提示，含休市日。行情僅供參考，缺值以 — 表示。</p></main>
@@ -340,6 +340,56 @@ function addCosts(a,b,selected){
  $('#sizing [data-action="calc"]').onclick=()=>costs()
  costs()
 }
+const chosenChart={},ranges={}
+function marketChart(list){
+ const host=$('#chart')
+ if(!list.length){host.innerHTML='<p>尚無可用資料</p>';return}
+ const i=Math.max(0,list.findIndex(([name])=>name===chosenChart[tab]))
+ const [name,q,digits]=list[i],hours=ranges[tab]||0
+ host.innerHTML='<div class="line"><h2>'+['','指數','外匯','商品期貨'][tab]+'分時走勢</h2><label>選擇商品<select id="instrument">'+options(list.map(r=>r[0]),i)+'</select></label></div><div class="line">'+[0,6,1].map(h=>'<button data-hours="'+h+'" class="'+(hours===h?'active':'')+'">'+(h?'末 '+h+' 小時':'完整時段')+'</button>').join('')+'</div><div id="plot"></div>'
+ $('#instrument').onchange=e=>{chosenChart[tab]=list[e.target.selectedIndex][0];marketChart(list)}
+ host.querySelectorAll('button').forEach(el=>el.onclick=()=>{ranges[tab]=+el.dataset.hours;marketChart(list)})
+ const all=(q?.series||[]).map((v,j)=>[Date.parse(q.seriesTimes?.[j]),v]).filter(([t,v])=>finite(t)&&finite(v)).sort((a,b)=>a[0]-b[0])
+ const pts=all.filter(([t])=>!hours||t>=all.at(-1)[0]-hours*3600000)
+ const out=$('#plot')
+ if(pts.length<2){out.innerHTML='<p>此商品缺少附時間的分時資料。</p>';return}
+ const start=pts[0][0],end=pts.at(-1)[0],values=pts.map(r=>r[1]),hi=Math.max(...values),lo=Math.min(...values)
+ const x=t=>8+584*(t-start)/(end-start||1),y=v=>hi===lo?90:164-148*(v-lo)/(hi-lo)
+ const delta=(values.at(-1)/values[0]-1)*100,color=delta>=0?'#ff8a88':'#52dfb6'
+ const time=t=>stamp(new Date(t).toISOString())
+ const path=pts.map(([t,v],j)=>(!j||t-pts[j-1][0]>1800000?'M':'L')+x(t).toFixed(2)+' '+y(v).toFixed(2)).join('')
+ out.innerHTML='<div class="line"><b>'+esc(name)+'　'+num(values.at(-1),digits)+'</b>區間 '+pct(delta)+'</div><small>高 '+num(hi,digits)+'　低 '+num(lo,digits)+'　共 '+pts.length+' 筆</small><svg id="track" viewBox="0 0 600 182" style="height:auto;max-height:260px;touch-action:pan-y" preserveAspectRatio="none" role="img" aria-label="區間走勢"><path d="M8 16H592 M8 90H592 M8 164H592" stroke="#314860" stroke-dasharray="5 5"/><path d="'+path+'" stroke="'+color+'" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"/><line id="cursor" y1="0" y2="180" stroke="#b9ccda"/><circle id="marker" r="5" fill="'+color+'"/></svg><div class="line" style="justify-content:space-between"><small>'+time(start)+'</small><small>'+time(end)+'</small></div><input style="padding:0;accent-color:#59e1cc" type="range" id="point" min="0" max="'+(pts.length-1)+'" value="'+(pts.length-1)+'" aria-label="選擇報價時間"><strong id="reading"></strong><p>台北時間 · '+esc(q.seriesMeta?.source||q.source||'分時資料')+' · 以序列末筆為準，可能與表格報價不同。間隔逾 30 分鐘斷線。</p>'
+ function show(j){
+ const [t,v]=pts[j]
+ for(const k of ['x1','x2'])$('#cursor').setAttribute(k,x(t))
+ $('#marker').setAttribute('cx',x(t));$('#marker').setAttribute('cy',y(v))
+ $('#reading').textContent=time(t)+'　'+num(v,digits)
+ $('#point').value=j
+ }
+ const track=$('#track')
+ track.onpointerdown=track.onpointermove=e=>{
+ const box=track.getBoundingClientRect(),px=600*(e.clientX-box.left)/box.width
+ show(pts.reduce((best,[t],j)=>Math.abs(x(t)-px)<Math.abs(x(pts[best][0])-px)?j:best,0))
+ }
+ $('#point').oninput=e=>show(+e.target.value)
+ show(pts.length-1)
+}
+function energy(){
+ const rows=[['WTI · Cushing','美元／桶','DCOILWTICO',77.73,'pet/hist/rwtcd.htm'],['Brent · Europe','美元／桶','DCOILBRENTEU',83.33,'pet/hist/rbrted.htm'],['Henry Hub 天然氣','美元／MMBtu','DHHNGSP',3.29,'ng/hist/rngwhhdD.htm']]
+ $('.grid').insertAdjacentHTML('beforeend','<section class="wide" id="energy"><h2>能源現貨 · 官方日價</h2><div class="scroll"><table><tr><th>商品與單位</th><th>觀測日</th><th>日價</th></tr>'+rows.map(([n,u,id,p,path])=>'<tr><td><a style="color:#69dfce" target="_blank" rel="noopener" href="https://www.eia.gov/dnav/'+path+'">'+n+' ↗</a><br><small>'+u+'</small></td><td id="d'+id+'">2026-12-15<br><small>EIA 存檔</small></td><td id="v'+id+'">'+num(p,2)+'</td></tr>').join('')+'</table></div><p>點商品查 EIA 原表。優先嘗試讀取 FRED，無較新可用值時顯示已核對的 EIA 歷史日價。與上方期貨時點不同，不計算基差。</p></section>')
+ for(const [n,u,id] of rows){
+ const cell=$('#d'+id),price=$('#v'+id)
+ fetch('https://fred.stlouisfed.org/graph/fredgraph.csv?id='+id+'&cosd=2026-12-15',{credentials:'omit',signal:AbortSignal.timeout(7500)}).then(r=>r.ok?r.text():'').then(s=>{
+ const [header,...lines]=s.trim().split(/\r?\n/)
+ if(header?.split(',')[1]!==id)return
+ for(const line of lines.reverse()){
+ const [d,v]=line.split(',')
+ if(!/^20\d\d-\d\d-\d\d$/.test(d)||d<='2026-12-15'||Date.parse(d)>Date.now()||!v?.trim()||!finite(+v))continue
+ cell.textContent=d+' · FRED';price.textContent=num(+v,2);break
+ }
+ }).catch(()=>{})
+ }
+}
 function render(){
  $('#modes').hidden=tab!==8
  $('.cards').style.display=tab>=6?'none':'grid'
@@ -361,6 +411,11 @@ function render(){
  ()=>panel('主要央行政策利率','央行|利率|資料日', (rt?.policyRates||[]).map(q=>[esc(q.name),esc(q.displayRate??num(q.rate)),esc(q.asOf)]),time(3)),
  ()=>panel('外匯遠期點數','貨幣對|1M|3M|6M|1Y',quotes.map(q=>[esc(q.pair),...['1M','3M','6M','1Y'].map(t=>num(q.forwards?.[t]?.mid))]),'來源原始點數中價 · '+time(1))]
  $('.grid').innerHTML=[[0,1,2,3],[0],[1,6],[2],[3,5],[4]][tab].map(i=>panes[i]()).join('')
+ if(tab>=1&&tab<=3){
+ $('.grid').insertAdjacentHTML('afterbegin','<section class="wide lab" id="chart"></section>')
+ marketChart(tab===1?Object.values(idx).map(q=>[q.label,q,2]):tab===2?quotes.map(q=>[q.pair,q,5]):cc.map(q=>[q.name,q.future,3]))
+ if(tab===3)energy()
+ }
 }
 ;['總覽',...names.slice(0,5),'我的指數','自訂指標','期貨比較'].forEach((name,i)=>{
  const b=document.createElement('button');b.textContent=name;b.classList.toggle('active',!i)
