@@ -15,8 +15,9 @@ input,select,textarea{display:block;background:#14293d;color:white;border:1px so
 [hidden]{display:none}label{min-width:0;flex:1 1 180px;color:#abc5db}textarea{font-family:monospace}
 .lab .line{margin:12px 0}
 @media(max-width:600px){nav button{flex:1 0 29%}.lab{padding:10px}}
-#compare table{table-layout:fixed}#compare td,#compare th{white-space:normal;overflow-wrap:anywhere;padding:9px 5px}#compare th:first-child{width:28%}#compare tr:nth-last-child(-n+3){color:#60e2ce;background:#10283a}#sizing button:disabled{opacity:.45;cursor:default}#sizing article{min-width:0}</style>
-<main><header><strong>Global Market Monitor</strong><em>V2.0 BETA 4</em><a href="../">原版首頁 ↗</a><button id="refresh">↻ 更新資料</button></header>
+#compare table{table-layout:fixed}#compare td,#compare th{white-space:normal;overflow-wrap:anywhere;padding:9px 5px}#compare th:first-child{width:28%}#compare tr:nth-last-child(-n+3){color:#60e2ce;background:#10283a}#sizing button:disabled{opacity:.45;cursor:default}#sizing article{min-width:0}.fees table{table-layout:fixed}.fees td,.fees th{padding:4px 6px;white-space:normal;overflow-wrap:anywhere}.fees th{font-size:14px}.fees tr:first-child th{padding-block:9px}.fees input{margin:0;text-align:right;padding:6px;min-width:0;appearance:textfield}.fees input::-webkit-inner-spin-button{appearance:none}.fees strong{font-size:15px;color:#59e1cc}.fees tr:last-child td{padding-block:9px}.fees details{margin:6px 0}.fees summary{color:#92d6ff;padding:5px 0}@media(max-width:600px){.fees td,.fees th{font-size:12px;padding:3px}.fees strong{font-size:13px}.fees input{padding:8px 3px}}
+</style>
+<main><header><strong>Global Market Monitor</strong><em>V2.0 BETA 5</em><a href="../">原版首頁 ↗</a><button id="refresh">↻ 更新資料</button></header>
 <h1>全球市場總覽</h1><p id="status" role="status">正在讀取行情…</p>
 <div class="cards"></div><nav></nav><div id="modes" class="line" style="margin-bottom:12px"></div><div class="grid"></div><details><summary>資料來源與產檔時間</summary><div id="sources"></div></details>
 <p>時間以台北時間顯示。產檔時間與成交時間可能不同，超過 48 小時會提示，含休市日。行情僅供參考，缺值以 — 表示。</p></main>
@@ -296,12 +297,17 @@ function addCosts(a,b,selected){
  const pretty=x=>finite(x)?x.toLocaleString('en-US',{maximumFractionDigits:9}):'—'
  const keys=[a,b], cc=keys.map(k=>specs[k][2])
  const margins=keys.map(k=>k.startsWith('TAIFEX_')?data[5]?.margins?.[k.slice(7)]:null)
- const input=(id,label,value)=>'<label>'+label+'<input type="number" min="0" step="any" id="'+id+'" value="'+value+'" '+(id.startsWith('fx')&&label.includes('TWD/TWD')?'readonly':'')+'></label>'
- const fields=keys.map((k,i)=>{
- const [mul,tick,c]=specs[k],rate=rates[c]
- return '<article><strong>'+('AB'[i])+' · '+esc(k)+' / '+c+'</strong><div class="line">'+input('qty'+i,'口數',1)+input('fee'+i,'每口單邊費稅（'+c+'）',0)+input('slip'+i,'來回滑價（跳）',0)+input('fx'+i,'換算率 TWD/'+c,finite(rate)&&rate>0?+rate.toFixed(9):'')+input('mul'+i,'乘數',mul)+input('tick'+i,'最小跳動',tick)+input('margin'+i,'每口原始保證金（'+c+'）',margins[i]?.currency===c?margins[i].initial??'':'')+'</div><small id="tickval'+i+'"></small><b id="cost'+i+'"></b></article>'
- }).join('')
- $('.grid').insertAdjacentHTML('beforeend','<section class="wide lab" id="sizing"><h2>合約規格與口數配對</h2><div class="scroll" id="compare"></div><article><small>每腿 1～10 口 · 台幣名目金額配對</small><b id="suggest"></b><div class="line">'+button('apply','套用建議比例')+button('calc','計算換算後差額')+'</div><div id="balance" aria-live="polite"></div></article><p>差距以兩邊較大名目金額為分母。比例未調整波動率及相關性，差額僅表示名目曝險差異。報價及參考匯率可能不同步。</p><h2>合約規格與來回成本</h2><p>單邊費稅與滑價預設 0，代表暫不計入。可依各腿幣別修改。換商品、月份或更新資料時會重設。規格沿用原版，保證金缺值可手填。</p><div class="tiles">'+fields+'</div></section>')
+ const head='<colgroup><col style="width:28%"><col><col></colgroup>'
+ const row=(title,fn)=>'<tr><th scope="row">'+title+'</th>'+keys.map((k,i)=>'<td>'+fn(k,i)+'</td>').join('')+'</tr>'
+ const field=(id,label,fn)=>row(label,(k,i)=>'<input aria-label="'+('AB'[i])+' '+label+'" type="number" min="0" step="'+(id==='qty'?'1':'any')+'" inputmode="'+(id==='qty'?'numeric':'decimal')+'" id="'+id+i+'" value="'+fn(k,i)+'" '+(id==='fx'&&cc[i]==='TWD'?'readonly':'')+'>')
+ const fields='<div class="fees"><table>'+head+'<tr><th>每口設定</th>'+keys.map((k,i)=>'<th scope="col">'+('AB'[i])+' · '+esc(meta[k][0])+' ('+cc[i]+')</th>').join('')+'</tr>'+
+ field('qty','口數',()=>1)+field('fee','單邊費稅',()=>0)+field('slip','來回滑價（跳）',()=>0)+
+ row('來回成本',(_,i)=>'<strong id="cost'+i+'"></strong>')+'</table>'+
+ '<details><summary>調整匯率、乘數、最小跳動與保證金</summary><table>'+head+
+ row('計價幣別',(_,i)=>cc[i])+field('fx','台幣換算率',(_,i)=>{const r=rates[cc[i]];return finite(r)&&r>0?+r.toFixed(9):''})+
+ field('mul','乘數',k=>specs[k][0])+field('tick','最小跳動',k=>specs[k][1])+field('margin','原始保證金',(_,i)=>margins[i]?.currency===cc[i]?margins[i].initial??'':'')+
+ row('每跳價值',(_,i)=>'<span id="tickval'+i+'"></span>')+'</table><p>換算率為每單位外幣折合台幣。規格沿用原版，缺少的保證金可手填。</p></details></div>'
+ $('.grid').insertAdjacentHTML('beforeend','<section class="wide lab" id="sizing"><h2>合約規格與口數配對</h2><div class="scroll" id="compare"></div><article><small>每腿 1～10 口 · 台幣名目金額配對</small><b id="suggest"></b><div class="line">'+button('apply','套用建議比例')+button('calc','計算換算後差額')+'</div><div id="balance" aria-live="polite"></div></article><p>差距以兩邊較大名目金額為分母。比例未調整波動率及相關性，差額僅表示名目曝險差異。報價及參考匯率可能不同步。</p><h2>合約規格與來回成本</h2><p>費稅、滑價預設 0。切換商品、月份或更新資料會重設。</p>'+fields+'</section>')
  const apply=$('#sizing [data-action="apply"]')
  function costs(use=false){
  const rows=keys.map((k,i)=>{
@@ -310,8 +316,8 @@ function addCosts(a,b,selected){
  const unit=price>0&&mul>0?price*mul:NaN,nt=fx>0?unit*fx:NaN
  const lots=Number.isInteger(qty)&&qty>0?qty:NaN
  const cost=fee>=0&&slip>=0?(fee*2+slip*tv)*lots:NaN
- $('#tickval'+i).textContent='每跳價值 '+pretty(tv)+' '+c
- $('#cost'+i).textContent='來回 '+num(cost,4)+' '+c
+ $('#tickval'+i).textContent=pretty(tv)+' '+c
+ $('#cost'+i).textContent=pretty(finite(cost)?+cost.toFixed(4):NaN)+' '+c
  const [code,cycle,name,desc]=meta[k]
  return {k,c,code,cycle,name,desc,price,mul,tick,tv,unit,nt,fx,margin,lots,total:nt*lots,fees:fx>0?cost*fx:NaN,month:selected[i]?.month,source:margins[i]?.initial===margin?margins[i]?.asOf:finite(margin)?'手填':'—'}
  })
