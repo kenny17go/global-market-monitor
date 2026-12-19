@@ -86,6 +86,7 @@ function quotesMap(){
  for(const q of data[3]?.ust||[])m.set('UST_'+q.tenor,q.yield)
  for(const q of Object.values(data[2]?.commodities||{})){m.set(q.id+'.SPOT',q.spot?.last);m.set(q.id+'.FUT',q.future?.last)}
  m.set('USD_TWD_SPOT',data[4]?.spot?.bid)
+ for(const f of ['mid','bid','ask'])m.set('USD_TWD.'+f.toUpperCase(),data[4]?.spot?.[f])
  for(const [id,p] of Object.entries(legs()))for(const c of p.contracts||[]){
  for(const f of ['BID','ASK','LAST']){
  const v=c[f.toLowerCase()]
@@ -198,17 +199,33 @@ function marketStudy(){
  $('#mkAlerts').innerHTML=table7(['市場','台北時間','5 分鐘 %','Z 值'],alerts.sort((a,b)=>Math.abs(b.z)-Math.abs(a.z)).map(q=>[(Math.abs(q.z)>=2?'⚠ ':'')+q.name,time(q.t),num(q.v,3),num(q.z,2)]))
 }
 
-const ruleOps=['','+','-','*','/'],opText=['單一指數','＋ 加','− 減','× 乘','÷ 除'],conditions=['大於','小於','區間內（含邊界）','區間外（不含邊界）','大於另一指數','小於另一指數']
+const ruleOps=['','+','-','*','/'],opText=['單一標的','＋ 加','− 減','× 乘','÷ 除'],conditions=['大於','小於','區間內（含邊界）','區間外（不含邊界）','大於另一標的','小於另一標的']
 function validRule(r){
- const sym=x=>typeof x==='string'&&/^[A-Z_][A-Z0-9_]{0,39}$/.test(x)
+ const sym=x=>typeof x==='string'&&/^[A-Z_][A-Z0-9_]{0,39}(?:\.(?:MID|ASK|BID|LAST))?$/.test(x)
  return !!r&&sym(r.a)&&ruleOps.includes(r.op)&&(!r.op||sym(r.b))&&Number.isInteger(r.c)&&r.c>=0&&r.c<6&&(r.c>=4?sym(r.ref):finite(r.lo)&&(r.c<2||finite(r.hi)&&r.lo<r.hi))
 }
 function ruleFormula(r){return r.a+(r.op?' '+r.op+' '+r.b:'')}
+function watchList(m){
+ const list=book.filter(x=>x.kind==='index'&&x.symbol).map(x=>({...x,group:'我的指數'}))
+ for(const [suffix,label] of [['MID','中價'],['BID','買價 Bid'],['ASK','賣價 Ask'],['LAST','最新']]){
+ for(const symbol of m.keys()){
+ if(!symbol.endsWith('.'+suffix))continue
+ const base=symbol.split('.')[0]
+ if(suffix==='LAST'){
+ const q=Object.values(data[0]?.indices||{}).find(x=>x.id===base)
+ if(q)list.push({symbol,group:'股市指數',name:q.label||q.id})
+ }else if(/^[A-Z]{3}_[A-Z]{3}$/.test(base)&&(base==='USD_TWD'||data[1]?.quotes?.some(q=>q.pair.replace('/','_')===base))){
+ list.push({symbol,group:'即期匯率 · '+label,name:base.replace('_','/')+' '+label})
+ }
+ }
+ }
+ return list
+}
 function ruleState(r,m){
- const idx=k=>book.find(x=>x.kind==='index'&&x.symbol===k)
+ const list=watchList(m),idx=k=>list.find(x=>x.symbol===k)
  const name=k=>idx(k)?.name||k
  const desc=name(r.a)+(r.op?' '+['','＋','−','×','÷'][ruleOps.indexOf(r.op)]+' '+name(r.b):'')+'　'+conditions[r.c]+' '+(r.c>=4?name(r.ref):r.c<2?r.lo:r.lo+' ～ '+r.hi)
- const pending={desc,hit:false,msg:'待報價或缺少指數'}
+ const pending={desc,hit:false,msg:'待報價或缺少標的'}
  if(!idx(r.a)||r.op&&!idx(r.b)||r.c>=4&&!idx(r.ref))return pending
  try{
  const v=calculate(ruleFormula(r),book,m,true),k=r.c>=4?calculate(r.ref,book,m,true):r.lo
@@ -222,25 +239,25 @@ function alertSummary(){
  const box=$('#ruleSummary'),m=quotesMap()
  const hits=book.filter(q=>q.kind==='indicator'&&validRule(q.rule)&&ruleState(q.rule,m).hit)
  box.hidden=!hits.length
- box.textContent=hits.length?'⚠ '+hits.length+' 項警訊　'+hits.slice(0,3).map(q=>q.name).join('、')+(hits.length>3?' …':'')+'　查看自訂指標':''
+ box.textContent=hits.length?'⚠ '+hits.length+' 項警訊　'+hits.slice(0,3).map(q=>q.name).join('、')+(hits.length>3?' …':'')+'　查看監控條件':''
  box.onclick=()=>document.querySelectorAll('nav button')[7].click()
 }
 function ruleCard(q,i,m){
  const s=ruleState(q.rule,m)
- return '<article><small>指數警訊</small><h3>'+esc(q.name)+'</h3><strong class="'+(s.hit?'warn':'')+'">'+esc(s.msg)+'</strong><p>'+esc(s.desc)+'</p>'+button('edit'+i,'編輯條件')+' '+button('del'+i,'刪除')+'</article>'
+ return '<article><small>行情警訊</small><h3>'+esc(q.name)+'</h3><strong class="'+(s.hit?'warn':'')+'">'+esc(s.msg)+'</strong><p>'+esc(s.desc)+'</p>'+button('edit'+i,'編輯條件')+' '+button('del'+i,'刪除')+'</article>'
 }
 function editRule(i,m){
- const host=$('#editor'),indices=book.filter(q=>q.kind==='index'&&q.symbol)
+ const host=$('#editor'),indices=watchList(m)
  const orig=book[i],r=orig?.rule||{op:'',c:0}
- const go=()=>document.querySelectorAll('nav button')[6].click()
- if(!indices.length){host.innerHTML='<article>先到「我的指數」建立第一個公式，再回來設定警訊。 '+button('goIndex','前往我的指數')+'</article>';host.oninput=null;host.onclick=e=>{if(e.target.dataset.action==='goIndex')go()};return}
- const picks=indices.map(x=>{
+ for(const symbol of [r.a,r.b,r.ref])if(symbol&&!indices.some(x=>x.symbol===symbol))indices.push({symbol,name:symbol,group:'暫無報價'})
+ if(!indices.length){host.textContent='暫無可用標的，請重新整理行情。';return}
+ const picks=[...new Set(indices.map(x=>x.group))].map(g=>'<optgroup label="'+g+'">'+indices.filter(x=>x.group===g).map(x=>{
  let v
  try{v=calculate(x.symbol,book,m)}catch{v='無法計算'}
- return '<option value="'+esc(x.symbol)+'">'+esc(x.name)+' · '+esc(x.symbol)+' · '+esc(v)+'</option>'
- }).join('')
+ return '<option value="'+esc(x.symbol)+'">'+esc(x.name)+(x.group==='我的指數'?' · '+esc(x.symbol):'')+' · '+esc(v)+'</option>'
+ }).join('')+'</optgroup>').join('')
  const opts=arr=>arr.map((v,j)=>'<option value="'+j+'">'+v+'</option>').join('')
- host.innerHTML='<article id="ruleForm"><h3>設定指數警訊</h3><div class="line"><label>指數 A<select id="ruleA">'+picks+'</select></label><label>運算方式<select id="ruleOp">'+opts(opText)+'</select></label><label id="wrapB">指數 B<select id="ruleB">'+picks+'</select></label></div><div class="line"><label>觸發條件<select id="ruleCond">'+opts(conditions)+'</select></label><label id="wrapLo"><span id="ruleLabel">門檻</span><input type="number" step="any" id="ruleLo"></label><label id="wrapHi">上限<input type="number" step="any" id="ruleHi"></label><label id="wrapRef">比較指數<select id="ruleRef">'+picks+'</select></label></div><div id="ruleLive" role="status"></div><label>警訊名稱（可留白，自動命名）<input maxlength="100" id="ruleName"></label>'+button('saveRule','儲存警訊')+' '+button('cancelRule','取消')+'</article>'
+ host.innerHTML='<article id="ruleForm"><h3>設定行情警訊</h3><div class="line"><label>監控標的 A<select id="ruleA">'+picks+'</select></label><label>運算方式<select id="ruleOp">'+opts(opText)+'</select></label><label id="wrapB">監控標的 B<select id="ruleB">'+picks+'</select></label></div><div class="line"><label>觸發條件<select id="ruleCond">'+opts(conditions)+'</select></label><label id="wrapLo"><span id="ruleLabel">門檻</span><input type="number" step="any" id="ruleLo"></label><label id="wrapHi">上限<input type="number" step="any" id="ruleHi"></label><label id="wrapRef">比較標的<select id="ruleRef">'+picks+'</select></label></div><div id="ruleLive" role="status"></div><label>警訊名稱（可留白，自動命名）<input maxlength="100" id="ruleName"></label>'+button('saveRule','儲存警訊')+' '+button('cancelRule','取消')+'</article>'
  const a=$('#ruleA'),b=$('#ruleB'),op=$('#ruleOp'),cond=$('#ruleCond'),ref=$('#ruleRef'),lo=$('#ruleLo'),hi=$('#ruleHi'),name=$('#ruleName'),live=$('#ruleLive')
  a.value=r.a??indices[0].symbol;b.value=r.b||indices[1]?.symbol||indices[0].symbol;ref.value=r.ref||indices[1]?.symbol||indices[0].symbol
  op.value=String(ruleOps.indexOf(r.op));cond.value=String(r.c);lo.value=r.lo??'';hi.value=r.hi??'';name.value=orig?.autoName?'':orig?.name||''
@@ -253,7 +270,7 @@ function editRule(i,m){
  else rule.lo=lo.valueAsNumber
  if(range)rule.hi=hi.valueAsNumber
  live.className=''
- if(!validRule(rule)){live.textContent=!rule.a||rule.op&&!rule.b||c>=4&&!rule.ref?'請重新選擇指數':range?'請填入下限和上限，下限須小於上限。':'請輸入觸發門檻';return}
+ if(!validRule(rule)){live.textContent=!rule.a||rule.op&&!rule.b||c>=4&&!rule.ref?'請重新選擇標的':range?'請填入下限和上限，下限須小於上限。':'請輸入觸發門檻';return}
  const state=ruleState(rule,m)
  live.className=state.hit?'warn':''
  live.textContent=state.desc+'　'+state.msg
@@ -270,13 +287,13 @@ function editRule(i,m){
 
 function library(){
  alertSummary()
- const kind=tab===6?'index':'indicator',title=tab===6?'我的指數':'自訂指標',m=quotesMap()
+ const kind=tab===6?'index':'indicator',title=tab===6?'我的指數':'設定監控條件',m=quotesMap()
  const keys=[...m.keys(),...book.filter(q=>q.symbol).map(q=>q.symbol)]
  function result(q,list=book){
  try{return [q.formula,q.secondaryFormula].filter(Boolean).map(s=>calculate(s,list,m)).join(' ／ ')||'尚未輸入公式'}catch(e){return e.message}
  }
  const rows=book.map((q,i)=>q.kind===kind?validRule(q.rule)?ruleCard(q,i,m):'<article><small>'+esc(q.symbol||'舊版公式')+'</small><h3>'+esc(q.name)+'</h3><b>'+esc(result(q))+'</b>'+limitNote(q,m)+'<p>'+esc(q.formula)+(q.secondaryFormula?'<br>'+esc(q.secondaryFormula):'')+'</p>'+button('edit'+i,'編輯')+' '+(kind==='index'?button('alertFor'+i,'設定警訊')+' ':'')+button('del'+i,'刪除')+'</article>':'').join('')
- $('.grid').innerHTML='<section class="wide lab"><div class="line"><h2>'+title+'</h2>'+button('new',kind==='index'?'＋ 建立指數':'＋ 設定警訊')+button('copy','從原版匯入')+button('backup','備份全部')+button('read','讀取備份')+'<input hidden type="file" accept=".json" id="file"></div><p>'+(kind==='index'?'組合行情並儲存公式，再到「自訂指標」設定警訊。':'選擇一個指數，或先將兩個指數加減乘除，再設定觸發條件。開啟或更新行情時判斷，僅在頁面提示。')+' 雙式指數使用第一式。設定僅存於此瀏覽器。</p><div id="editor"></div><div class="tiles">'+(rows||(kind==='index'?'<p>點選「建立指數」可從範本開始。</p>':'<p>尚無警訊。例如選擇金銀比，設定大於 90 時提醒。</p>'))+'</div></section>'
+ $('.grid').innerHTML='<section class="wide lab"><div class="line"><h2>'+title+'</h2>'+button('new',kind==='index'?'＋ 建立指數':'＋ 設定警訊')+button('copy','從原版匯入')+button('backup','備份全部')+button('read','讀取備份')+'<input hidden type="file" accept=".json" id="file"></div><p>'+(kind==='index'?'組合行情並儲存公式，再到「設定監控條件」選擇觸發方式。':'直接選取即期匯率、股市指數或「我的指數」，也可將兩個標的加減乘除後設定門檻。開啟或更新行情時判斷，僅在頁面提示。')+' 雙式指數使用第一式。設定僅存於此瀏覽器。</p><div id="editor"></div><div class="tiles">'+(rows||(kind==='index'?'<p>點選「建立指數」可從範本開始。</p>':'<p>尚無警訊。例如選擇 USD/TWD 中價，設定大於 33 時提醒。</p>'))+'</div></section>'
  if(kind==='indicator'){
  $('.grid').insertAdjacentHTML('beforeend','<section class="wide lab" id="marketStudy"></section>')
  marketStudy()
@@ -882,7 +899,7 @@ function render(){
  if(tab===5)taiwan(tw)
  if(tab===4||tab===0)compareRates(rt)
 }
-;['總覽',...names.slice(0,5),'我的指數','自訂指標','期貨比較'].forEach((name,i)=>{
+;['總覽',...names.slice(0,5),'我的指數','設定監控條件','期貨比較'].forEach((name,i)=>{
  const b=document.createElement('button');b.textContent=name;b.classList.toggle('active',!i)
  b.onclick=()=>{if(!leave())return;tab=i;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));render()}
  $('nav').append(b)
