@@ -418,7 +418,40 @@ function readPoints(raw,divisor){
  if(!Object.keys(points).length)throw Error('未辨識到天期，請貼上天期與點數。')
  return points
 }
-function mountPoints(bank){
+function impliedTwd(s,p,r,d){
+ if(![s,p,r,d].every(finite)||s<=0||s+p<=0||!Number.isInteger(d)||d<1||d>730||1+r*d/36000<=0)return null
+ return ((1+p/s)*(1+r*d/36000)-1)*36500/d
+}
+function spreadDeviation(rows){
+ const prior=rows.slice(0,-1).map(r=>r[3]).filter(finite),now=rows.at(-1)?.[3]
+ if(!finite(now)||prior.length<5)return '最新一期缺值或先前有效樣本少於 5 筆，暫不計算偏離。'
+ const mean=prior.reduce((a,b)=>a+b,0)/prior.length
+ const sd=Math.sqrt(prior.reduce((a,b)=>a+(b-mean)**2,0)/(prior.length-1))
+ if(sd<1e-12)return '歷史波動為零，無法計算標準化偏離。'
+ const z=(now-mean)/sd
+ return '最新價差 '+num(now,5)+'　前 '+prior.length+' 筆均值 '+num(mean,5)+'　Z = '+num(z,2)+(Math.abs(z)>=2?'　⚠ 偏離達 2 個標準差':'')+(prior.length<20?'（樣本較少）':'')
+}
+function setupSwap(tw,bank,nd){
+ const host=$('#swapStudy')
+ const box=(id,title,value='')=>'<input type="number" step="any" inputmode="decimal" style="width:6em;max-width:100%" id="'+id+'" aria-label="'+title+'" placeholder="待填" value="'+value+'">'
+ const spot=tw?.spot?.mid
+ host.innerHTML='<h2>境外 − 境內 · Mid 與隱含台幣利率</h2><div class="line"><label>境內基準 <select id="swapSource"><option value="bank">台銀推算</option><option value="local">最近匯入</option></select></label><label>共同即期 S '+box('swapSpot','共同即期',finite(spot)?spot:'')+'</label></div><p id="swapInfo"></p><div class="scroll"><table><thead><tr>'+['天期','境內','境外','外 − 內','天數','美元年率 %','境內隱含 %','境外隱含 %'].map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+tenors.map((t,i)=>'<tr><td>'+t+'</td><td id="si'+i+'"></td><td id="so'+i+'"></td><td id="sg'+i+'"></td><td>'+box('days'+i,t+' 天數',[7,30,90,180,365][i])+'</td><td>'+box('usd'+i,t+' 美元年率')+'</td><td id="ri'+i+'"></td><td id="ro'+i+'"></td></tr>').join('')+'</tbody></table></div><details><summary>試算方式與時點</summary><p>點數 P 以元表示。共同即期預填資料檔 Mid，原始時間 '+esc(tw?.spot?.time||'未提供')+'。請輸入同天期美元單利年率（4 代表 4%）與實際計息天數 D。台銀點數沿用原牌告天期，修改天數只影響利率試算。</p><p>台幣年率 = [(1 + P/S) × (1 + 美元年率 × D/360) − 1] × 365/D。年率以小數代入，結果顯示百分比。境外 NDF 為等值試算，可能含基差。各來源時點與到期日可能不同，價差不代表可成交利潤。</p></details>'
+ const source=$('#swapSource'),val=id=>$('#'+id).valueAsNumber
+ function update(){
+ const local=source.value==='local'
+ $('#swapInfo').textContent=(local?(localPoints?'本機匯入時間 '+localPoints.time:'請先匯入點數。'):(bank?'台銀 30D／90D／180D':'台銀資料不足'))+' ｜ '+(nd?'NetDania':'境外資料不足')+' · 產檔 '+stamp(tw?.meta?.generatedAt)+'。輸入美元年率後試算。'
+ tenors.forEach((t,i)=>{
+ const q=tw?.offshore?.curve?.[t],x=local?localPoints?.points[t]:bank?.curve?.[t]?.mid
+ const y=nd&&finite(q?.bid)&&finite(q?.ask)&&q.bid<=q.ask?q.mid:null
+ const rate=p=>impliedTwd(val('swapSpot'),p,val('usd'+i),val('days'+i))
+ const values={si:x,so:y,sg:finite(x)&&finite(y)?y-x:null,ri:rate(x),ro:rate(y)}
+ for(const [k,v] of Object.entries(values))$('#'+k+i).textContent=num(v,k[0]==='r'?3:5)
+ })
+ }
+ host.oninput=update;source.onchange=update;update()
+ return update
+}
+function mountPoints(bank,updateSwap){
  const host=$('#localCompare')
  host.innerHTML='<div class="line"><strong>境內點數比對</strong><button id="readPoints">一鍵取價 · 讀取剪貼簿</button><button id="clearPoints">清除全部紀錄</button></div><small>先複製可使用的報價。此瀏覽器保留最近 60 次匯入，時間以匯入時為準。</small><details id="pasteOptions"><summary>手動貼上或調整單位</summary><label>每點 <select id="pointUnit"><option value="1">1 元</option><option value="100">0.01 元</option><option value="1000">0.001 元</option><option value="10000">0.0001 元</option></select></label><p>每行填天期與 Mid 或 Bid Ask，支援 1W、1M、3M、6M、1Y。請勿使用千分位。</p><textarea style="width:100%;box-sizing:border-box" rows="3" id="pointText" aria-label="境內點數" placeholder="1M -0.080 -0.070&#10;3M -0.210"></textarea><button id="applyPoints">套用比對</button></details><p role="status" id="pointNotice"></p><div id="pointResult"></div><details id="importLog"><summary id="logTitle">匯入歷史</summary><div id="logPanel"></div></details>'
  const notice=$('#pointNotice'),options=$('#pasteOptions'),field=$('#pointText')
@@ -442,6 +475,7 @@ function mountPoints(bank){
  compare()
  }
  function show(){
+ updateSwap()
  historyPanel()
  const out=$('#pointResult')
  if(!localPoints){out.replaceChildren();return}
@@ -510,8 +544,8 @@ function taiwan(tw){
  const asof=tw?.meta?.generatedAt
  const row=(name,s)=>'<div><small>'+name+'</small><br>'+esc(s?.source)+'<br><small>報價時間 '+esc(s?.quoteTime||s?.timestamp||'來源未提供')+'</small></div>'
  const group=(id,items)=>'<div class="line" id="'+id+'">'+items.map(v=>'<button>'+v+'</button>').join('')+'</div>'
- $('.grid').innerHTML='<section class="wide lab" id="usd"><h2>USD/TWD · 境內與境外</h2><div class="tiles">'+row(bot?'境內 · 台銀牌告推算（備援）':'境內 · Swap Points',a)+row(nd?'境外 · NDF Points':'境外',b)+'</div><p>台北產檔 '+stamp(asof)+'　<a style="color:#67dfcd" target="_blank" rel="noopener" href="https://www.investing.com/currencies/usd-twd-forward-rates">查閱 Investing.com 境內報價 ↗</a>　<a style="color:#67dfcd;display:inline-block" target="_blank" rel="noopener noreferrer" href="https://cbonds.com/indexes/85329/">Cbonds 境內日中價 ↗</a><br><small>外部報價各天期日期可能不同，匯入僅供獨立比對。</small></p>'+group('twMode',['遠期點數','遠期匯率','點數差'])+group('twSide',labels)+'<div id="twPlot"></div><div id="localCompare" style="border-top:1px solid #72859955;margin-top:12px;padding-top:12px"></div></section><section class="wide lab" id="twHistory"><h2>歷史點數差 · 境外 − 境內</h2><p>NetDania NDF − 台銀牌告推算 · 依台北產檔日</p>'+group('twTerm',['1M','3M','6M'])+group('twRange',['近 10 筆','近 20 筆','全部'])+'<div id="twPast"></div></section>'
- mountPoints(bot?a:null)
+ $('.grid').innerHTML='<section class="wide lab" id="usd"><h2>USD/TWD · 境內與境外</h2><div class="tiles">'+row(bot?'境內 · 台銀牌告推算（備援）':'境內 · Swap Points',a)+row(nd?'境外 · NDF Points':'境外',b)+'</div><p>台北產檔 '+stamp(asof)+'　<a style="color:#67dfcd" target="_blank" rel="noopener" href="https://www.investing.com/currencies/usd-twd-forward-rates">查閱 Investing.com 境內報價 ↗</a>　<a style="color:#67dfcd;display:inline-block" target="_blank" rel="noopener noreferrer" href="https://cbonds.com/indexes/85329/">Cbonds 境內日中價 ↗</a><br><small>外部報價各天期日期可能不同，匯入僅供獨立比對。</small></p>'+group('twMode',['遠期點數','遠期匯率','點數差'])+group('twSide',labels)+'<div id="twPlot"></div><div id="localCompare" style="border-top:1px solid #72859955;margin-top:12px;padding-top:12px"></div></section><section class="wide lab" id="swapStudy"></section><section class="wide lab" id="twHistory"><h2>歷史點數差 · 境外 − 境內</h2><p>NetDania NDF − 台銀牌告推算 · 依台北產檔日</p>'+group('twTerm',['1M','3M','6M'])+group('twRange',['近 10 筆','近 20 筆','全部'])+'<div id="twPast"></div></section>'
+ mountPoints(bot?a:null,setupSwap(tw,bot?a:null,nd))
  const history={...twDates}
  if(bot&&nd&&localDate(asof)){
  const obs=[1,2,3].map(j=>[a,b].flatMap(s=>['bid','ask','mid'].map(f=>s.curve?.[tenors[j]]?.[f]??null)))
@@ -549,7 +583,7 @@ function taiwan(tw){
  const valid=rows.filter(r=>finite(r[3])),v=valid.map(r=>r[3])
  const avg=v.reduce((s,x)=>s+x,0)/v.length
  const chart=overlay(rows.map((r,i)=>i===0||i===rows.length-1||i===Math.floor(rows.length/2)?r[0].slice(5).replace('-','/'):' '),[[tenors[period]+' · '+l,rows.map(r=>r[3])]],3,true)
- $('#twPast').innerHTML='<small>'+esc(dates[0])+' 至 '+esc(dates.at(-1))+'　有效 '+v.length+' / '+rows.length+' 筆</small>'+chart+'<div class="line"><strong>均值 '+num(avg,5)+'</strong><small>低 '+num(Math.min(...v),5)+'　高 '+num(Math.max(...v),5)+'</small></div><p>依存檔順序等距排列。缺報價或境外 Bid 高於 Ask 時斷線並排除統計。後續開啟或更新頁面時，僅在此瀏覽器保存同來源的新日期，未開啟日可能缺漏。</p><details><summary>查看每日點數</summary>'+table7(['產檔日','境內','境外','外 − 內'],rows.reverse().map(([d,x,y,z,e])=>[d,num(x,5),num(y,5)+(e?' ⚠':''),num(z,5)]))+'</details>'
+ $('#twPast').innerHTML='<small>'+esc(dates[0])+' 至 '+esc(dates.at(-1))+'　有效 '+v.length+' / '+rows.length+' 筆</small><p>'+esc(spreadDeviation(rows))+'</p>'+chart+'<div class="line"><strong>均值 '+num(avg,5)+'</strong><small>低 '+num(Math.min(...v),5)+'　高 '+num(Math.max(...v),5)+'</small></div><p>依存檔順序等距排列。缺報價或境外 Bid 高於 Ask 時斷線並排除統計。後續開啟或更新頁面時，僅在此瀏覽器保存同來源的新日期，未開啟日可能缺漏。</p><details><summary>查看每日點數</summary>'+table7(['產檔日','境內','境外','外 − 內'],rows.reverse().map(([d,x,y,z,e])=>[d,num(x,5),num(y,5)+(e?' ⚠':''),num(z,5)]))+'</details>'
  }
  draw()
 }
