@@ -16,6 +16,7 @@ input,select,textarea{display:block;background:#14293d;color:white;border:1px so
 .lab .line{margin:12px 0}
 @media(max-width:600px){nav button{flex:1 0 29%}.lab{padding:10px}}
 #compare table{table-layout:fixed}#compare td,#compare th{white-space:normal;overflow-wrap:anywhere;padding:9px 5px}#compare th:first-child{width:28%}#compare tr:nth-last-child(-n+3){color:#60e2ce;background:#10283a}#sizing button:disabled{opacity:.45;cursor:default}#sizing article{min-width:0}.fees table{table-layout:fixed}.fees td,.fees th{padding:4px 6px;white-space:normal;overflow-wrap:anywhere}.fees th{font-size:14px}.fees tr:first-child th{padding-block:9px}.fees input{margin:0;text-align:right;padding:6px;min-width:0;appearance:textfield}.fees input::-webkit-inner-spin-button{appearance:none}.fees strong{font-size:15px;color:#59e1cc}.fees tr:last-child td{padding-block:9px}.fees details{margin:6px 0}.fees summary{color:#92d6ff;padding:5px 0}@media(max-width:600px){.fees td,.fees th{font-size:12px;padding:3px}.fees strong{font-size:13px}.fees input{padding:8px 3px}}
+#editor{scroll-margin-top:12px}#composer .line{gap:6px;margin:8px 0}#composer button{padding:8px 11px;min-height:42px}#ops button{font-size:17px}#pickList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:6px;max-height:232px;overflow:auto}#pickList button{text-align:left;overflow-wrap:anywhere}#pickList small{display:block;color:inherit;opacity:.82;font-size:12px;margin-top:4px}#liveValue{background:#0b2031;color:#69efdb;padding:10px;border-radius:8px}#composer textarea{margin-bottom:6px}@media(max-width:560px){#pickList{grid-template-columns:repeat(2,minmax(0,1fr))}#composer button{padding:7px;font-size:14px}#ops button{min-width:36px}}
 </style>
 <main><header><strong>Global Market Monitor</strong><em>V2.0 BETA 8</em><a href="../">原版首頁 ↗</a><button id="refresh">↻ 更新資料</button></header>
 <h1>全球市場總覽</h1><p id="status" role="status">正在讀取行情…</p>
@@ -209,13 +210,81 @@ function library(){
  marketStudy()
  }
  function edit(i){
- const q=book[i]||{name:kind==='index'?'美元交叉匯率 EUR/JPY':'美債 10Y − 2Y（bp）',symbol:'EURJPY_REF',formula:kind==='index'?'EUR_USD.MID * USD_JPY.MID':'(UST_10Y - UST_2Y) * 100'}
- $('#editor').innerHTML='<article><label>名稱<input id="nm" maxlength="80"></label><label '+(kind==='index'?'':'hidden')+'>代號<input id="sym" maxlength="40"></label><label>插入行情或指數<select id="ins"></select></label><input id="filter" placeholder="搜尋代號，例如 TX、UST、JPY"><div class="line">'+button('insert','插入第一式')+button('second','插入第二式')+'</div><label>公式 · 支援 + − × ÷，請輸入 + - * / 及括號<textarea id="expr"></textarea></label><label>第二式（選填）<textarea id="alt"></textarea></label><p>UST 單位為百分點，POINTS 使用來源原始點數。未指定月份的期貨使用來源預設月。</p><div class="line"><label>第一式下限<input id="loLimit" type="number" step="any" placeholder="選填"></label><label>第一式上限<input id="hiLimit" type="number" step="any" placeholder="選填"></label></div><p>含上下限，行情更新時在卡片提醒。留白即可取消。</p><b id="preview"></b>'+button('save','儲存')+' '+button('cancel','取消')+'</article>'
+ let serial=1
+ while(keys.includes('IDX_'+serial))serial++
+ const q=book[i]||{name:'',symbol:kind==='index'?'IDX_'+serial:'',formula:''}
+ $('#editor').innerHTML='<article><div class="line"><label>名稱<input id="nm" maxlength="80" placeholder="例如 美債利差"></label><label '+(kind==='index'?'':'hidden')+'>代號 · 自動產生<input id="sym" maxlength="40" '+(book[i]?'readonly':'')+'></label></div><div id="composer"><small>套用範本，或依序點選行情、運算符號、行情</small><div class="line" id="recipes"></div><div class="line"><button id="toexpr" data-to="expr">第一式</button><button id="toalt" data-to="alt">第二式（選填）</button></div><textarea rows="2" id="expr" aria-label="第一式" placeholder="點下方商品，也可直接輸入公式"></textarea><textarea rows="2" id="alt" aria-label="第二式" placeholder="選填，可獨立設定另一個公式"></textarea><div id="ops" class="line"></div><div id="liveValue" aria-live="polite"></div><input id="filter" type="search" aria-label="搜尋全部行情" placeholder="搜尋全部，例如 黃金、美元、TX"><div id="pickTabs" class="line"></div><div id="pickList"></div></div><p>點選項目會插入游標位置。美債以百分點表示，遠期點數採原始單位，未指定月份的期貨採預設月。</p><div class="line"><label>第一式下限<input id="loLimit" type="number" step="any" placeholder="選填"></label><label>第一式上限<input id="hiLimit" type="number" step="any" placeholder="選填"></label></div><p>含上下限，行情更新時在卡片提醒。留白即可取消。</p><b id="preview"></b>'+button('save','儲存')+' '+button('cancel','取消')+'</article>'
  $('#loLimit').value=q.lowLimit??'';$('#hiLimit').value=q.highLimit??''
  $('#nm').value=q.name;$('#sym').value=q.symbol||'';$('#expr').value=q.formula;$('#alt').value=q.secondaryFormula||''
- let subset
- function filter(){subset=keys.filter(k=>k.includes($('#filter').value.toUpperCase()));$('#ins').innerHTML=options(subset,0)}
- filter();$('#filter').oninput=filter
+ const presets=[['美債 10Y − 2Y（bp）','(UST_10Y - UST_2Y) * 100'],['黃金白銀比','GOLD.SPOT / SILVER.SPOT'],['歐元兌日圓','EUR_USD.MID * USD_JPY.MID'],['布蘭特 − WTI','BRENT.FUT - WTI.FUT']]
+ const groups=['常用','股市','外匯','美債','商品','期貨','遠期','我的指數']
+ const labels={SPX:'標普 500',NDX:'那斯達克 100',SOX:'費城半導體',NIKKEI:'日經 225',TOPIX:'東證',TAIEX:'台灣加權',GOLD:'黃金',SILVER:'白銀',WTI:'西德州原油',BRENT:'布蘭特原油',COPPER:'銅',NATGAS:'天然氣',USD:'美元',TWD:'台幣',JPY:'日圓',EUR:'歐元',GBP:'英鎊',AUD:'澳幣',CHF:'瑞郎',CAD:'加幣',NZD:'紐幣',CNH:'離岸人民幣',HKD:'港幣'}
+ const fields={BID:'買價',ASK:'賣價',MID:'中價',LAST:'最新',SPOT:'現貨',FUT:'期貨',POINTS:'點數'}
+ const menu=keys.filter(k=>k!==q.symbol).map(k=>{
+ const [base,f]=k.split('.'),[l,r,t]=base.split('_'),own=book.find(x=>x.symbol===k)
+ let g=5,name=base
+ const contractNames={TAIFEX_TX:'台指期',TAIFEX_MTX:'小台指',TAIFEX_SPF:'標普 500',CME_MES:'微型標普',CME_MNQ:'微型那斯達克',CME_6J:'日圓期貨',CME_6E:'歐元期貨',CBOT_MYM:'微型道瓊'}
+ const root=base.replace(/_(?:\d{6}|NEAR|NEXT)$/,'');if(contractNames[root])name=contractNames[root]+base.slice(root.length).replace('_',' ')
+ if(own){g=7;name=own.name}
+ else if(k==='USD_TWD_SPOT'){g=2;name='美元／台幣 買價'}
+ else if(l==='UST'){g=3;name='美債 '+r}
+ else if(labels[l]&&labels[r]){g=f==='POINTS'?6:2;name=labels[l]+'／'+labels[r]+(t?' '+t:'')}
+ else if(labels[base]){g=f==='LAST'?1:4;name=labels[base]}
+ let value=m.get(k)
+ if(own)try{value=calculate(own.formula,book,m,true)}catch{}
+ return {k,g,name:name+(fields[f]?' '+fields[f]:''),value}
+ })
+ let group=0,target=$('#expr'),undo=[]
+ const tabs=$('#pickTabs'),items=$('#pickList')
+ function paint(){
+ const term=$('#filter').value.trim().toUpperCase().replaceAll('臺','台').replaceAll('/','_')
+ tabs.innerHTML=groups.map((v,j)=>'<button data-group="'+j+'" class="'+(!term&&group===j?'active':'')+'">'+v+'</button>').join('')
+ items.innerHTML=menu.map(({k,g,name,value},j)=>{
+ if(term?!(k+' '+name).toUpperCase().includes(term):group?g!==group:!['UST_10Y','UST_2Y','UST_30Y','GOLD.SPOT','SILVER.SPOT','USD_TWD_SPOT','EUR_USD.MID','USD_JPY.MID','SPX.LAST','TAIEX.LAST','BRENT.FUT','WTI.FUT'].includes(k))return ''
+ return '<button data-pick="'+j+'">'+esc(name)+'<small>'+esc(k)+' · '+(finite(value)?num(value,5):'待報價')+'</small></button>'
+ }).join('')||'<small>沒有符合的項目，可搜尋其他名稱或代號。</small>'
+ items.scrollTop=0
+ }
+ function aim(el){
+ target=el
+ for(const id of ['expr','alt']){
+ const active=el.id===id
+ $('#'+id).hidden=!active
+ $('#to'+id).classList.toggle('active',active)
+ }
+ }
+ function saveStep(){undo.push([target,target.value,target.selectionStart,target.selectionEnd,$('#nm').value]);if(undo.length>40)undo.shift()}
+ function put(v,replace=false){
+ saveStep()
+ const start=replace?0:target.selectionStart,end=replace?target.value.length:target.selectionEnd
+ target.setRangeText(v,start,end,'end');preview(false)
+ }
+ $('#filter').oninput=paint
+ $('#recipes').innerHTML=presets.map(([n],j)=>'<button data-recipe="'+j+'">'+n+'</button>').join('')
+ $('#ops').innerHTML=['+','−','×','÷','(',')','× 100','復原','清空'].map((v,j)=>'<button data-op="'+j+'">'+v+'</button>').join('')
+ aim(target);paint()
+ $('#composer').onclick=e=>{
+ const el=e.target.closest('button');if(!el)return
+ const d=el.dataset
+ if(d.group!=null){group=+d.group;$('#filter').value='';paint()}
+ if(d.pick!=null)put(menu[d.pick].k)
+ if(d.to)aim($('#'+d.to))
+ if(d.recipe!=null){
+ const [name,formula]=presets[d.recipe]
+ if(target.value&&!confirm('用範本取代目前這一式？'))return
+ put(formula,true)
+ if(!$('#nm').value.trim())$('#nm').value=name
+ preview(false)
+ }
+ if(d.op!=null){
+ const j=+d.op
+ if(j===7){if(!undo.length)return;const [el,v,a,b,n]=undo.pop();aim(el);el.value=v;el.setSelectionRange(a,b);$('#nm').value=n;preview(false)}
+ else if(j===8)put('',true)
+ else if(j===6&&target.value.trim())put('('+target.value+') * 100',true)
+ else if(j!==6)put([' + ',' - ',' * ',' / ','(',')'][j])
+ }
+ }
+ $('#editor').scrollIntoView({block:'start'})
  function preview(save){
  const item={kind,name:$('#nm').value.trim(),symbol:kind==='index'?$('#sym').value.trim().toUpperCase():'',formula:$('#expr').value.trim(),secondaryFormula:$('#alt').value.trim(),lowLimit:$('#loLimit').valueAsNumber,highLimit:$('#hiLimit').valueAsNumber}
  const next=book.slice();next[i]=item
@@ -224,7 +293,7 @@ function library(){
  if(item.lowLimit>=item.highLimit)throw Error('上限應高於下限')
  if(!finite(item.lowLimit))delete item.lowLimit
  if(!finite(item.highLimit))delete item.highLimit
- if(!item.name)throw Error('請填名稱')
+ if(save&&!item.name)throw Error('請填名稱')
  if(kind==='index'&&(!/^[A-Z_][A-Z0-9_]{0,39}$/.test(item.symbol)||m.has(item.symbol)||book.some((x,j)=>j!==i&&x.symbol===item.symbol)))throw Error('代號須為不重複的英文字母、底線或數字，不能以數字開頭')
  if(q.symbol&&book[i]&&item.symbol!==q.symbol)throw Error('為保留引用，請沿用原代號')
  const values=[calculate(item.formula,next,m)]
@@ -232,13 +301,14 @@ function library(){
  $('#preview').textContent=values.join(' ／ ')
  if(save&&writeBook(next))library()
  }catch(e){$('#preview').textContent=e.message}
+ $('#liveValue').textContent=!save&&!item.formula?'選取第一個行情開始組合':'試算　'+$('#preview').textContent
+ $('#toalt').textContent=item.secondaryFormula?'第二式 · 已設定':'第二式（選填）'
  }
  $('#editor').oninput=()=>preview(false)
  $('#editor').onclick=e=>{
  const a=e.target.dataset.action
  if(a==='save')preview(true)
  if(a==='cancel')library()
- if((a==='insert'||a==='second')&&subset.length){const el=$(a==='insert'?'#expr':'#alt');el.setRangeText(subset[$('#ins').selectedIndex],el.selectionStart,el.selectionEnd,'end');el.focus();preview(false)}
  }
  preview(false)
  }
@@ -261,6 +331,7 @@ function library(){
  $('#file').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>2000000)throw Error();importItems(JSON.parse(await f.text()))}catch{alert('請選擇 2 MB 以內的 JSON 備份')}}
  $('.lab').onclick=e=>{
  const a=e.target.dataset.action||'',i=Number(a.slice(4))
+ if((a==='new'||a.startsWith('edit'))&&$('#expr')&&!confirm('放棄目前未儲存的公式？'))return
  if(a==='new')edit(book.length)
  if(a.startsWith('edit'))edit(i)
  if(a.startsWith('del')){const j=Number(a.slice(3));if(confirm('刪除 '+book[j].name+'？引用它的公式將缺值。')&&writeBook(book.filter((x,n)=>n!==j)))library()}
