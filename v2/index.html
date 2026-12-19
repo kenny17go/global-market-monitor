@@ -17,7 +17,7 @@ input,select,textarea{display:block;background:#14293d;color:white;border:1px so
 @media(max-width:600px){nav button{flex:1 0 29%}.lab{padding:10px}}
 #compare table{table-layout:fixed}#compare td,#compare th{white-space:normal;overflow-wrap:anywhere;padding:9px 5px}#compare th:first-child{width:28%}#compare tr:nth-last-child(-n+3){color:#60e2ce;background:#10283a}#sizing button:disabled{opacity:.45;cursor:default}#sizing article{min-width:0}.fees table{table-layout:fixed}.fees td,.fees th{padding:4px 6px;white-space:normal;overflow-wrap:anywhere}.fees th{font-size:14px}.fees tr:first-child th{padding-block:9px}.fees input{margin:0;text-align:right;padding:6px;min-width:0;appearance:textfield}.fees input::-webkit-inner-spin-button{appearance:none}.fees strong{font-size:15px;color:#59e1cc}.fees tr:last-child td{padding-block:9px}.fees details{margin:6px 0}.fees summary{color:#92d6ff;padding:5px 0}@media(max-width:600px){.fees td,.fees th{font-size:12px;padding:3px}.fees strong{font-size:13px}.fees input{padding:8px 3px}}
 </style>
-<main><header><strong>Global Market Monitor</strong><em>V2.0 BETA 6</em><a href="../">原版首頁 ↗</a><button id="refresh">↻ 更新資料</button></header>
+<main><header><strong>Global Market Monitor</strong><em>V2.0 BETA 7</em><a href="../">原版首頁 ↗</a><button id="refresh">↻ 更新資料</button></header>
 <h1>全球市場總覽</h1><p id="status" role="status">正在讀取行情…</p>
 <div class="cards"></div><nav></nav><div id="modes" class="line" style="margin-bottom:12px"></div><div class="grid"></div><details><summary>資料來源與產檔時間</summary><div id="sources"></div></details>
 <p>時間以台北時間顯示。產檔時間與成交時間可能不同，超過 48 小時會提示，含休市日。行情僅供參考，缺值以 — 表示。</p></main>
@@ -345,6 +345,7 @@ function marketChart(list){
  const host=$('#chart')
  if(!list.length){host.innerHTML='<p>尚無可用資料</p>';return}
  const i=Math.max(0,list.findIndex(([name])=>name===chosenChart[tab]))
+ if(tab===2)fxCurve(list[i][0])
  const [name,q,digits]=list[i],hours=ranges[tab]||0
  host.innerHTML='<div class="line"><h2>'+['','指數','外匯','商品期貨'][tab]+'分時走勢</h2><label>選擇商品<select id="instrument">'+options(list.map(r=>r[0]),i)+'</select></label></div><div class="line">'+[0,6,1].map(h=>'<button data-hours="'+h+'" class="'+(hours===h?'active':'')+'">'+(h?'末 '+h+' 小時':'完整時段')+'</button>').join('')+'</div><div id="plot"></div>'
  $('#instrument').onchange=e=>{chosenChart[tab]=list[e.target.selectedIndex][0];marketChart(list)}
@@ -390,6 +391,84 @@ function energy(){
  }).catch(()=>{})
  }
 }
+const tenors=['1W','1M','3M','6M','1Y'],palette=['#50e4cc','#ffc071','#b5a0ff']
+function overlay(terms,lines,precision,zero=false){
+ const vals=lines.flatMap(l=>l[1]).filter(finite)
+ if(!vals.length)return '<p>沒有可用報價</p>'
+ if(zero)vals.push(0)
+ const min=Math.min(...vals),max=Math.max(...vals),pad=(max-min)*.09||.01
+ const x=i=>78+i*322/(terms.length-1),y=v=>176-155*(v-min+pad)/(max-min+2*pad)
+ let html='<div class="line">'+lines.map(([n],i)=>'<small style="color:'+palette[i]+'">● '+esc(n)+'</small>').join('')+'</div><svg role="img" aria-label="'+esc(lines.map(l=>l[0]).join(' ／ '))+' 曲線" viewBox="0 0 422 207" style="height:auto;max-width:740px;margin:8px auto;font-size:14px" fill="#bbcee1">'
+ for(let j=0;j<=4;j++){
+ const v=min+(max-min)*j/4
+ if(j&&max===min)break
+ html+='<path d="M74 '+y(v)+'H410" stroke="#30475c"/><text text-anchor="end" x="68" y="'+(y(v)+4)+'">'+num(v,precision)+'</text>'
+ }
+ if(zero)html+='<path d="M74 '+y(0)+'H410" stroke="#97abc0" stroke-dasharray="4 4"/>'
+ terms.forEach((t,i)=>html+='<text text-anchor="middle" x="'+x(i)+'" y="199">'+t+'</text>')
+ lines.forEach(([n,vs],j)=>{
+ let path='',dots=''
+ vs.forEach((v,i)=>{if(finite(v)){path+=(finite(vs[i-1])?'L':'M')+x(i)+' '+y(v);dots+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3.6" fill="'+palette[j]+'"><title>'+terms[i]+' '+num(v,precision+1)+'</title></circle>'}})
+ html+='<path d="'+path+'" stroke="'+palette[j]+'" stroke-width="2.4" fill="none" '+(j===1?'stroke-dasharray="6 3"':'')+'/>'+dots
+ })
+ return html+'</svg>'
+}
+function table7(labels,rows){
+ return '<div class="scroll"><table><thead><tr>'+labels.map(l=>'<th>'+esc(l)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+}
+function fxCurve(pair){
+ const host=$('#fxCurve')
+ if(!host)return
+ const q=data[1]?.quotes?.find(v=>v.pair===pair),f=q?.forwards||{}
+ host.innerHTML='<h2>'+esc(pair)+' · 遠期點數</h2>'+overlay(tenors,[['Mid',tenors.map(t=>f[t]?.mid)]],2,true)+table7(['天期','Bid','Ask','Mid'],tenors.map(t=>[t,...['bid','ask','mid'].map(k=>num(f[t]?.[k],3))]))+'<p>'+esc(data[1]?.meta?.forwardSource)+' · 來源原始點數，天期等距排列。切換上方貨幣對即可同步查看。</p>'
+}
+function taiwan(tw){
+ const a=tw?.onshore,b=tw?.offshore
+ $('.grid').innerHTML='<section class="wide lab"><h2>USD/TWD · 境內與境外</h2><p>境內 '+esc(a?.source)+'<br>境外 '+esc(b?.source)+'<br>產檔 '+stamp(tw?.meta?.generatedAt)+'（台北）</p><div class="line" id="twMode"><button>遠期點數</button><button>遠期匯率</button><button>點數差</button></div><div id="twPlot"></div></section>'
+ const buttons=[...document.querySelectorAll('#twMode button')]
+ function draw(i){
+ buttons.forEach((v,j)=>v.classList.toggle('active',i===j))
+ const key=i===1?'outrightMid':'mid'
+ const [left,right]=[a,b].map(src=>tenors.map(t=>src?.curve?.[t]?.[key]))
+ const diff=right.map((v,j)=>finite(v)&&finite(left[j])?v-left[j]:null)
+ const lines=i===2?[['境外 − 境內',diff]]:[['境內 Mid',left],['境外 Mid',right]]
+ $('#twPlot').innerHTML=overlay(tenors,lines,3,i!==1)+table7(['天期','境內','境外','外 − 內'],tenors.map((t,j)=>[t+(a?.curve?.[t]?.actualTenor?' / '+a.curve[t].actualTenor:''),num(left[j],5),num(right[j],5),num(diff[j],5)]))+'<p>單位為每美元折合新台幣。'+(a?.mode==='BANK QUOTE'?'境內依銀行牌告，斜線後為實際天數。':'')+'天期等距排列，未補值。兩邊的即期基準、報價時間及到期日可能不同，差額僅供觀察，不代表可成交價差。</p>'
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>draw(i));draw(0)
+}
+const curveArchive={"2026-12-17":{"1M":4.31,"3M":4.4,"6M":4.6,"1Y":4.73,"2Y":4.81,"5Y":4.82,"10Y":4.99,"30Y":5.38},"2026-12-18":{"1M":4.31,"3M":4.42,"6M":4.61,"1Y":4.74,"2Y":4.81,"5Y":4.82,"10Y":4.98,"30Y":5.37},"2026-12-16":{"1M":4.3,"3M":4.39,"6M":4.58,"1Y":4.69,"2Y":4.71,"5Y":4.73,"10Y":4.9,"30Y":5.3},"2026-12-15":{"1M":4.3,"3M":4.39,"6M":4.58,"1Y":4.67,"2Y":4.67,"5Y":4.66,"10Y":4.84,"30Y":5.24},"2026-12-14":{"1M":4.29,"3M":4.39,"6M":4.58,"1Y":4.69,"2Y":4.72,"5Y":4.7,"10Y":4.86,"30Y":5.24},"2026-12-11":{"1M":4.29,"3M":4.37,"6M":4.55,"1Y":4.69,"2Y":4.74,"5Y":4.73,"10Y":4.88,"30Y":5.26},"2026-12-10":{"1M":4.29,"3M":4.36,"6M":4.54,"1Y":4.7,"2Y":4.78,"5Y":4.78,"10Y":4.93,"30Y":5.3},"2026-12-09":{"1M":4.3,"3M":4.38,"6M":4.54,"1Y":4.7,"2Y":4.78,"5Y":4.78,"10Y":4.92,"30Y":5.31},"2026-12-08":{"1M":4.29,"3M":4.37,"6M":4.54,"1Y":4.71,"2Y":4.83,"5Y":4.85,"10Y":5.01,"30Y":5.38},"2026-12-07":{"1M":4.28,"3M":4.37,"6M":4.54,"1Y":4.68,"2Y":4.79,"5Y":4.84,"10Y":5.01,"30Y":5.37},"2026-12-03":{"1M":4.29,"3M":4.34,"6M":4.52,"1Y":4.71,"2Y":4.86,"5Y":4.92,"10Y":5.08,"30Y":5.42},"2026-11-30":{"1M":4.28,"3M":4.32,"6M":4.5,"1Y":4.64,"2Y":4.74,"5Y":4.76,"10Y":4.93,"30Y":5.31},"2026-11-27":{"1M":4.27,"3M":4.35,"6M":4.46,"1Y":4.61,"2Y":4.69,"5Y":4.74,"10Y":4.94,"30Y":5.33},"2026-11-25":{"1M":4.27,"3M":4.34,"6M":4.44,"1Y":4.56,"2Y":4.61,"5Y":4.65,"10Y":4.85,"30Y":5.24},"2026-11-24":{"1M":4.21,"3M":4.36,"6M":4.46,"1Y":4.59,"2Y":4.63,"5Y":4.69,"10Y":4.91,"30Y":5.3},"2026-11-23":{"1M":4.2,"3M":4.37,"6M":4.45,"1Y":4.57,"2Y":4.63,"5Y":4.74,"10Y":4.92,"30Y":5.29},"2026-11-20":{"1M":4.19,"3M":4.32,"6M":4.38,"1Y":4.51,"2Y":4.63,"5Y":4.71,"10Y":4.92,"30Y":5.31},"2026-11-19":{"1M":4.2,"3M":4.34,"6M":4.42,"1Y":4.62,"2Y":4.76,"5Y":4.86,"10Y":5.04,"30Y":5.4},"2026-11-18":{"1M":4.1,"3M":4.34,"6M":4.43,"1Y":4.62,"2Y":4.8,"5Y":4.89,"10Y":5.07,"30Y":5.41},"2026-11-17":{"1M":4.09,"3M":4.33,"6M":4.41,"1Y":4.6,"2Y":4.8,"5Y":4.9,"10Y":5.1,"30Y":5.46},"2026-11-16":{"1M":4.1,"3M":4.34,"6M":4.42,"1Y":4.62,"2Y":4.83,"5Y":4.93,"10Y":5.12,"30Y":5.46},"2026-11-13":{"1M":4.1,"3M":4.32,"6M":4.42,"1Y":4.65,"2Y":4.88,"5Y":4.98,"10Y":5.15,"30Y":5.47},"2026-11-12":{"1M":4.12,"3M":4.32,"6M":4.42,"1Y":4.65,"2Y":4.86,"5Y":4.95,"10Y":5.1,"30Y":5.43},"2026-11-10":{"1M":4.05,"3M":4.3,"6M":4.38,"1Y":4.56,"2Y":4.73,"5Y":4.81,"10Y":4.98,"30Y":5.35},"2026-11-09":{"1M":4.04,"3M":4.24,"6M":4.26,"1Y":4.38,"2Y":4.56,"5Y":4.67,"10Y":4.88,"30Y":5.26},"2026-11-06":{"1M":4.02,"3M":4.19,"6M":4.23,"1Y":4.33,"2Y":4.51,"5Y":4.64,"10Y":4.86,"30Y":5.26},"2026-11-05":{"1M":4.03,"3M":4.17,"6M":4.19,"1Y":4.28,"2Y":4.46,"5Y":4.59,"10Y":4.84,"30Y":5.25},"2026-11-04":{"1M":4.01,"3M":4.21,"6M":4.25,"1Y":4.39,"2Y":4.58,"5Y":4.69,"10Y":4.9,"30Y":5.28},"2026-11-03":{"1M":4.03,"3M":4.21,"6M":4.26,"1Y":4.4,"2Y":4.61,"5Y":4.74,"10Y":4.95,"30Y":5.32},"2026-11-02":{"1M":4.05,"3M":4.21,"6M":4.25,"1Y":4.38,"2Y":4.59,"5Y":4.7,"10Y":4.91,"30Y":5.28},"2026-10-30":{"1M":4.06,"3M":4.16,"6M":4.25,"1Y":4.36,"2Y":4.56,"5Y":4.71,"10Y":4.94,"30Y":5.31},"2026-10-29":{"1M":4.06,"3M":4.18,"6M":4.28,"1Y":4.42,"2Y":4.61,"5Y":4.78,"10Y":4.98,"30Y":5.32},"2026-10-28":{"1M":4.07,"3M":4.18,"6M":4.32,"1Y":4.47,"2Y":4.67,"5Y":4.85,"10Y":5.05,"30Y":5.37}}
+function compareRates(rt){
+ const today=rt?.meta?.asOf?.slice(0,10),terms=['1M','3M','6M','1Y','2Y','5Y','10Y','30Y']
+ try{
+ const key='gmm.v2.ustHistory',prior=JSON.parse(localStorage.getItem(key)||'{}')
+ if(/^20\d\d-\d\d-\d\d$/.test(today)&&rt.ust?.length&&rt.ust.every(q=>finite(q.yield)))prior[today]=Object.fromEntries(rt.ust.map(q=>[q.tenor,q.yield]))
+ for(const d of Object.keys(prior))if(/^20\d\d-\d\d-\d\d$/.test(d)&&prior[d])curveArchive[d]??=prior[d]
+ localStorage.setItem(key,JSON.stringify(prior))
+ }catch{}
+ const days=Object.keys(curveArchive).filter(d=>d<today).sort().reverse()
+ if(!days.length||!rt?.ust?.length)return
+ const current=terms.map(t=>rt.ust.find(q=>q.tenor===t)?.yield)
+ if(tab!==4)return
+ const host=$('.grid section')
+ host.classList.add('lab')
+ host.innerHTML='<h2>美國公債殖利率曲線 (%)</h2><div class="line"><label>比較基準日<select id="prior">'+options(days,0)+'</select></label><button id="prev">前一期</button><button id="week">一週前</button><button id="month">一個月前</button></div><div id="ratePlot"></div>'
+ function draw(index){
+ $('#prior').selectedIndex=index
+ const day=days[index],past=terms.map(t=>curveArchive[day][t])
+ const change=(a,b)=>finite(a)&&finite(b)?Math.round((a-b)*100):null
+ const slope=v=>change(v[6],v[4])
+ $('#ratePlot').innerHTML=overlay(terms,[[today,current],[day,past]],2)+'<p>10Y − 2Y　最新 '+num(slope(current),0)+' bp　基準 '+num(slope(past),0)+' bp</p>'+table7(['年期','最新 %','基準 %','變化 bp','相對 2Y bp'],terms.map((t,j)=>[t,num(current[j]),num(past[j]),num(change(current[j],past[j]),0),num(change(current[j],current[4]),0)]))+'<p>美國財政部 · 本站歷史存檔，天期等距排列。快捷鍵取目標日當天或之前最近的存檔，日期以圖例為準。</p>'
+ }
+ $('#prior').onchange=e=>draw(e.target.selectedIndex)
+ $('#prev').onclick=()=>draw(0)
+ for(const [id,n] of [['week',7],['month',30]]){
+ const j=days.findIndex(d=>Date.parse(d)<=Date.parse(today)-n*86400000)
+ $('#'+id).disabled=j<0
+ $('#'+id).onclick=()=>draw(j)
+ }
+ $('#month').textContent='30 天前'
+ draw(0)
+}
 function render(){
  $('#modes').hidden=tab!==8
  $('.cards').style.display=tab>=6?'none':'grid'
@@ -413,9 +492,12 @@ function render(){
  $('.grid').innerHTML=[[0,1,2,3],[0],[1,6],[2],[3,5],[4]][tab].map(i=>panes[i]()).join('')
  if(tab>=1&&tab<=3){
  $('.grid').insertAdjacentHTML('afterbegin','<section class="wide lab" id="chart"></section>')
+ if(tab===2)$('#chart').insertAdjacentHTML('afterend','<section class="wide lab" id="fxCurve"></section>')
  marketChart(tab===1?Object.values(idx).map(q=>[q.label,q,2]):tab===2?quotes.map(q=>[q.pair,q,5]):cc.map(q=>[q.name,q.future,3]))
  if(tab===3)energy()
  }
+ if(tab===5)taiwan(tw)
+ if(tab===4||tab===0)compareRates(rt)
 }
 ;['總覽',...names.slice(0,5),'我的指數','自訂指標','期貨比較'].forEach((name,i)=>{
  const b=document.createElement('button');b.textContent=name;b.classList.toggle('active',!i)
