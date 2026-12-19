@@ -392,6 +392,47 @@ function energy(){
  }
 }
 const tenors=['1W','1M','3M','6M','1Y'],palette=['#50e4cc','#ffc071','#b5a0ff']
+
+let localPoints=null
+function readPoints(raw,divisor){
+ const points={}
+ for(const line of raw.replace(/[−–]/g,'-').split(/\r?\n/)){
+ const m=line.trim().match(/^(?:USD\/?TWD\s*)?(SW|1W|1M|3M|6M|1Y|12M)\s*(FWD)?\s+(.+)$/i)
+ if(!m)continue
+ const t=({SW:'1W','12M':'1Y'})[m[1].toUpperCase()]||m[1].toUpperCase()
+ const cells=m[3].trim().split(/[\s,]+/)
+ if((m[2]&&cells.length<2)||(!m[2]&&cells.length>2)||points[t]!==undefined)throw Error('請確認天期不重複，每列只保留天期與 Mid 或 Bid、Ask。')
+ const values=cells.slice(0,2).map(x=>/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(x)?Number(x)/divisor:NaN)
+ if(values.some(x=>!Number.isFinite(x)||Math.abs(x)>5)||values[0]>values[1])throw Error('請檢查點數單位、Bid／Ask 順序及格式。')
+ points[t]=values.length===1?values[0]:(values[0]+values[1])/2
+ }
+ if(!Object.keys(points).length)throw Error('未辨識到天期，請貼上天期與點數。')
+ return points
+}
+function mountPoints(bank){
+ const host=$('#localCompare')
+ host.innerHTML='<div class="line"><strong>境內點數比對</strong><button id="readPoints">一鍵取價 · 讀取剪貼簿</button><button id="clearPoints">清除</button></div><small>先複製可使用的報價。預設以元計，僅供本頁比對，重新整理即清除。</small><details id="pasteOptions"><summary>手動貼上或調整單位</summary><label>每點 <select id="pointUnit"><option value="1">1 元</option><option value="100">0.01 元</option><option value="1000">0.001 元</option><option value="10000">0.0001 元</option></select></label><p>每行填天期與 Mid 或 Bid Ask，支援 1W、1M、3M、6M、1Y。請勿使用千分位。</p><textarea style="width:100%;box-sizing:border-box" rows="3" id="pointText" aria-label="境內點數" placeholder="1M -0.080 -0.070&#10;3M -0.210"></textarea><button id="applyPoints">套用比對</button></details><p role="status" id="pointNotice"></p><div id="pointResult"></div>'
+ const notice=$('#pointNotice'),options=$('#pasteOptions'),field=$('#pointText')
+ function show(){
+ const out=$('#pointResult')
+ if(!localPoints){out.replaceChildren();return}
+ const {points,time,unit}=localPoints
+ const x=tenors.map(t=>points[t]??null),y=tenors.map(t=>bank?.curve?.[t]?.mid??null)
+ out.innerHTML='<small>本機匯入 '+esc(time)+' · 每點 '+num(1/unit,4)+' 元 · 非報價時間，兩者天期與時點可能不同</small>'+overlay(tenors,[['台銀推算 Mid',y],['匯入 Mid',x]],4,true)+table7(['天期','台銀推算','匯入 Mid','匯入 − 台銀'],tenors.map((t,i)=>[t+(bank?.curve?.[t]?.actualTenor?' / '+bank.curve[t].actualTenor:''),num(y[i],5),num(x[i],5),num(finite(x[i])&&finite(y[i])?x[i]-y[i]:null,5)]))
+ }
+ function apply(raw){
+ try{
+ const unit=Number($('#pointUnit').value),points=readPoints(raw,unit)
+ localPoints={points,unit,time:new Date().toLocaleString('zh-TW')}
+ field.value='';options.open=false;notice.textContent='已匯入 '+Object.keys(points).length+' 個天期';show()
+ }catch(e){options.open=true;notice.textContent=e.message+(localPoints?' 仍顯示上次結果。':'')}
+ }
+ $('#readPoints').onclick=async()=>{try{const raw=await navigator.clipboard.readText();if(host.isConnected)apply(raw)}catch{options.open=true;notice.textContent='無法讀取剪貼簿，請手動貼上。';field.focus()}}
+ $('#applyPoints').onclick=()=>apply(field.value)
+ $('#clearPoints').onclick=()=>{localPoints=null;field.value='';notice.textContent='';show()}
+ show()
+}
+
 function overlay(terms,lines,precision,zero=false){
  const vals=lines.flatMap(l=>l[1]).filter(finite)
  if(!vals.length)return '<p>沒有可用報價</p>'
@@ -431,7 +472,8 @@ function taiwan(tw){
  const asof=tw?.meta?.generatedAt
  const row=(name,s)=>'<div><small>'+name+'</small><br>'+esc(s?.source)+'<br><small>報價時間 '+esc(s?.quoteTime||s?.timestamp||'來源未提供')+'</small></div>'
  const group=(id,items)=>'<div class="line" id="'+id+'">'+items.map(v=>'<button>'+v+'</button>').join('')+'</div>'
- $('.grid').innerHTML='<section class="wide lab" id="usd"><h2>USD/TWD · 境內與境外</h2><div class="tiles">'+row(bot?'境內 · 台銀牌告推算（備援）':'境內 · Swap Points',a)+row(nd?'境外 · NDF Points':'境外',b)+'</div><p>台北產檔 '+stamp(asof)+'　<a style="color:#67dfcd" target="_blank" rel="noopener" href="https://www.investing.com/currencies/usd-twd-forward-rates">查閱 Investing.com 境內報價 ↗</a>　<a style="color:#67dfcd;display:inline-block" target="_blank" rel="noopener noreferrer" href="https://cbonds.com/indexes/85329/">Cbonds 境內日中價 ↗</a><br><small>Cbonds 僅供外部查閱，各天期日期可能不同，不納入下方計算。</small></p>'+group('twMode',['遠期點數','遠期匯率','點數差'])+group('twSide',labels)+'<div id="twPlot"></div></section><section class="wide lab" id="twHistory"><h2>歷史點數差 · 境外 − 境內</h2><p>NetDania NDF − 台銀牌告推算 · 依台北產檔日</p>'+group('twTerm',['1M','3M','6M'])+group('twRange',['近 10 筆','近 20 筆','全部'])+'<div id="twPast"></div></section>'
+ $('.grid').innerHTML='<section class="wide lab" id="usd"><h2>USD/TWD · 境內與境外</h2><div class="tiles">'+row(bot?'境內 · 台銀牌告推算（備援）':'境內 · Swap Points',a)+row(nd?'境外 · NDF Points':'境外',b)+'</div><p>台北產檔 '+stamp(asof)+'　<a style="color:#67dfcd" target="_blank" rel="noopener" href="https://www.investing.com/currencies/usd-twd-forward-rates">查閱 Investing.com 境內報價 ↗</a>　<a style="color:#67dfcd;display:inline-block" target="_blank" rel="noopener noreferrer" href="https://cbonds.com/indexes/85329/">Cbonds 境內日中價 ↗</a><br><small>外部報價各天期日期可能不同，匯入僅供獨立比對。</small></p>'+group('twMode',['遠期點數','遠期匯率','點數差'])+group('twSide',labels)+'<div id="twPlot"></div><div id="localCompare" style="border-top:1px solid #72859955;margin-top:12px;padding-top:12px"></div></section><section class="wide lab" id="twHistory"><h2>歷史點數差 · 境外 − 境內</h2><p>NetDania NDF − 台銀牌告推算 · 依台北產檔日</p>'+group('twTerm',['1M','3M','6M'])+group('twRange',['近 10 筆','近 20 筆','全部'])+'<div id="twPast"></div></section>'
+ mountPoints(bot?a:null)
  const history={...twDates}
  if(bot&&nd&&localDate(asof)){
  const obs=[1,2,3].map(j=>[a,b].flatMap(s=>['bid','ask','mid'].map(f=>s.curve?.[tenors[j]]?.[f]??null)))
