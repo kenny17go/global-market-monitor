@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generatedAt": "2026-12-20T19:55:51.663Z",
+    "generatedAt": "2026-12-20T23:21:30.826Z",
     "realtime": false,
     "spotValidated": true,
     "sourcePolicy": "Offshore = NetDania; fallback whole curve to Barchart. Onshore = Investing.com; fallback whole curve to Cbonds; final fallback to Bank of Taiwan exact-tenor forwards minus same-bank spot.",
@@ -8,11 +8,11 @@
     "botFallback": "PLAIN_TEXT"
   },
   "spot": {
-    "bid": 33.103,
-    "ask": 33.203,
-    "mid": 33.153000000000006,
-    "time": "20-December-26 14:53:42",
-    "raw": "USD/TWD 33.1030/2030",
+    "bid": 33.097,
+    "ask": 33.197,
+    "mid": 33.147000000000006,
+    "time": "20-December-26 17:09:48",
+    "raw": "USD/TWD 33.0970/1970",
     "source": "NetDania",
     "mode": "WEB QUOTE",
     "series": [
@@ -624,47 +624,47 @@
     "quoteType": "FORWARD POINTS",
     "curve": {
       "1W": {
-        "bid": -0.02,
+        "bid": 0.01,
         "ask": -0.01,
-        "mid": -0.015,
-        "outrightBid": 33.083,
-        "outrightAsk": 33.193000000000005,
-        "outrightMid": 33.138000000000005
+        "mid": 0,
+        "outrightBid": 33.107,
+        "outrightAsk": 33.187000000000005,
+        "outrightMid": 33.147000000000006
       },
       "1M": {
         "bid": -0.08,
         "ask": -0.07,
         "mid": -0.07500000000000001,
-        "outrightBid": 33.023,
-        "outrightAsk": 33.133,
-        "outrightMid": 33.078
+        "outrightBid": 33.017,
+        "outrightAsk": 33.127,
+        "outrightMid": 33.072
       },
       "3M": {
-        "bid": -0.24,
-        "ask": -0.23,
-        "mid": -0.235,
-        "outrightBid": 32.863,
-        "outrightAsk": 32.973000000000006,
-        "outrightMid": 32.918000000000006
+        "bid": 0.01,
+        "ask": -0.06,
+        "mid": -0.024999999999999998,
+        "outrightBid": 33.107,
+        "outrightAsk": 33.137,
+        "outrightMid": 33.12200000000001
       },
       "6M": {
-        "bid": -0.49,
-        "ask": -0.47,
-        "mid": -0.48,
-        "outrightBid": 32.613,
-        "outrightAsk": 32.733000000000004,
-        "outrightMid": 32.67300000000001
+        "bid": -0.03,
+        "ask": -0.08,
+        "mid": -0.055,
+        "outrightBid": 33.067,
+        "outrightAsk": 33.117000000000004,
+        "outrightMid": 33.092000000000006
       },
       "1Y": {
-        "bid": -0.98,
-        "ask": -0.96,
-        "mid": -0.97,
-        "outrightBid": 32.123000000000005,
-        "outrightAsk": 32.243,
-        "outrightMid": 32.18300000000001
+        "bid": -0.11,
+        "ask": -0.17,
+        "mid": -0.14,
+        "outrightBid": 32.987,
+        "outrightAsk": 33.027,
+        "outrightMid": 33.007000000000005
       }
     },
-    "rawRow": "USD/TWD -0.02 -0.01 -0.08 -0.07 -0.24 -0.23 -0.49 -0.47 -0.98 -0.96"
+    "rawRow": "USD/TWD 0.01 -0.01 -0.08 -0.07 0.01 -0.06 -0.03 -0.08 -0.11 -0.17"
   },
   "spread": {
     "1W": {
@@ -673,15 +673,15 @@
     },
     "1M": {
       "pointsMid": -0.005500000000002114,
-      "outrightMid": 0.04749999999999943
+      "outrightMid": 0.041499999999999204
     },
     "3M": {
-      "pointsMid": -0.008000000000003227,
-      "outrightMid": 0.045000000000001705
+      "pointsMid": 0.20199999999999677,
+      "outrightMid": 0.24900000000000233
     },
     "6M": {
-      "pointsMid": -0.003500000000002057,
-      "outrightMid": 0.04950000000000898
+      "pointsMid": 0.42149999999999793,
+      "outrightMid": 0.4685000000000059
     },
     "1Y": {
       "pointsMid": null,
