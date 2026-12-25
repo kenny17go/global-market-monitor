@@ -3,7 +3,7 @@
     "source": "Yahoo Finance + public fallbacks (Barchart key not configured)",
     "mode": "MIXED",
     "realtime": false,
-    "generatedAt": "2026-12-25T19:32:59.121Z",
+    "generatedAt": "2026-12-25T23:40:49.242Z",
     "note": "TradingView is no longer used as a JPX/OSE quote source. Yahoo remains the first public source for CME/COMEX and Brent benchmark data. When BARCHART_API_KEY is configured, Barchart OnDemand supplements missing contract Bid/Ask/Last for JPX Nikkei 225 mini, mini-TOPIX, COMEX Micro Gold and ICE Brent. Barchart mode/timestamps are preserved; missing Bid/Ask are never synthesized. Without a Barchart key, Nikkei 225 mini can fall back to a public delayed Last quote and mini-TOPIX remains unavailable rather than fabricated."
   },
   "indices": {
@@ -511,7 +511,7 @@
       "previousClose": null,
       "change": null,
       "pct": null,
-      "timestamp": "2026-12-24T19:32:00.000Z",
+      "timestamp": "2026-12-24T23:40:00.000Z",
       "source": "Yahoo!ファイナンス Japan",
       "mode": "PUBLIC WEB QUOTE",
       "series": [
@@ -976,8 +976,8 @@
           "month": "202701",
           "bid": null,
           "ask": null,
-          "last": 60025,
-          "timestamp": "2026-12-25T19:32:58.602Z",
+          "last": 60110,
+          "timestamp": "2026-12-25T23:40:48.883Z",
           "quoteType": "nikkei225jp public table",
           "quoteMode": "DELAYED",
           "delayMinutes": 15
@@ -987,8 +987,8 @@
           "month": "202702",
           "bid": null,
           "ask": null,
-          "last": 60130,
-          "timestamp": "2026-12-25T19:32:58.602Z",
+          "last": 60200,
+          "timestamp": "2026-12-25T23:40:48.883Z",
           "quoteType": "nikkei225jp public table",
           "quoteMode": "DELAYED",
           "delayMinutes": 15
@@ -998,8 +998,8 @@
           "month": "202703",
           "bid": null,
           "ask": null,
-          "last": 60155,
-          "timestamp": "2026-12-25T19:32:58.602Z",
+          "last": 60245,
+          "timestamp": "2026-12-25T23:40:48.883Z",
           "quoteType": "nikkei225jp public table",
           "quoteMode": "DELAYED",
           "delayMinutes": 15
