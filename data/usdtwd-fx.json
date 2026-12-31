@@ -1,17 +1,17 @@
 {
   "meta": {
-    "generatedAt": "2026-12-31T17:33:38.117Z",
+    "generatedAt": "2026-12-31T22:51:51.803Z",
     "realtime": false,
     "spotValidated": true,
     "sourcePolicy": "Offshore = NetDania; fallback whole curve to Barchart. Onshore = Investing.com; fallback whole curve to Cbonds; final fallback to Bank of Taiwan exact-tenor forwards minus same-bank spot.",
     "note": "Spot quote uses NetDania; real 1D/5m USD/TWD trend uses Yahoo Finance USDTWD=X. BOT parser anchors on (USD) regardless of page language, then uses exact 30D/90D/180D forwards for 1M/3M/6M."
   },
   "spot": {
-    "bid": 33.128,
-    "ask": 33.228,
-    "mid": 33.178,
-    "time": "31-December-26 09:33:34",
-    "raw": "USD/TWD 33.1280/2280",
+    "bid": 33.114,
+    "ask": 33.214,
+    "mid": 33.164,
+    "time": "31-December-26 17:40:45",
+    "raw": "USD/TWD 33.1140/2140",
     "source": "NetDania",
     "mode": "WEB QUOTE",
     "series": [
@@ -220,7 +220,25 @@
       33.12799835205078,
       33.12799835205078,
       33.12799835205078,
-      33.12799835205078
+      33.12799835205078,
+      33.12799835205078,
+      33.12699890136719,
+      33.12099838256836,
+      33.097999572753906,
+      33.104000091552734,
+      33.11199951171875,
+      33.11199951171875,
+      33.111000061035156,
+      33.1150016784668,
+      33.11199951171875,
+      33.11199951171875,
+      33.11399841308594,
+      33.11600112915039,
+      33.12300109863281,
+      33.117000579833984,
+      33.12300109863281,
+      33.11399841308594,
+      33.11399841308594
     ],
     "seriesTimes": [
       "2026-12-31T00:05:00.000Z",
@@ -428,7 +446,25 @@
       "2026-12-31T17:20:00.000Z",
       "2026-12-31T17:25:00.000Z",
       "2026-12-31T17:30:00.000Z",
-      "2026-12-31T17:33:34.000Z"
+      "2026-12-31T17:35:00.000Z",
+      "2026-12-31T17:40:00.000Z",
+      "2026-12-31T17:45:00.000Z",
+      "2026-12-31T17:50:00.000Z",
+      "2026-12-31T17:55:00.000Z",
+      "2026-12-31T18:00:00.000Z",
+      "2026-12-31T18:05:00.000Z",
+      "2026-12-31T18:10:00.000Z",
+      "2026-12-31T18:15:00.000Z",
+      "2026-12-31T18:20:00.000Z",
+      "2026-12-31T18:25:00.000Z",
+      "2026-12-31T18:30:00.000Z",
+      "2026-12-31T20:05:00.000Z",
+      "2026-12-31T20:20:00.000Z",
+      "2026-12-31T21:05:00.000Z",
+      "2026-12-31T22:05:00.000Z",
+      "2026-12-31T22:25:00.000Z",
+      "2026-12-31T22:30:00.000Z",
+      "2026-12-31T22:38:11.000Z"
     ],
     "seriesMeta": {
       "range": "1D",
@@ -437,13 +473,13 @@
       "source": "Yahoo Finance (USDTWD=X)",
       "mode": "DELAYED",
       "timezone": "Europe/London",
-      "points": 206
+      "points": 224
     },
     "previousClose": 33.053,
-    "change": 0.07499835205078398,
-    "pct": 0.22690331301480648,
-    "seriesLast": 33.12799835205078,
-    "seriesTimestamp": "2026-12-31T17:33:34.000Z"
+    "change": 0.06099841308594023,
+    "pct": 0.18454728189858782,
+    "seriesLast": 33.11399841308594,
+    "seriesTimestamp": "2026-12-31T22:38:11.000Z"
   },
   "onshore": {
     "source": "Bank of Taiwan USD Forward / Spot",
@@ -460,47 +496,47 @@
     "quoteType": "FORWARD POINTS",
     "curve": {
       "1W": {
-        "bid": 0.02,
-        "ask": 0.12,
-        "mid": 0.06999999999999999,
-        "outrightBid": 33.148,
-        "outrightAsk": 33.348,
-        "outrightMid": 33.248
+        "bid": -0.02,
+        "ask": 0.05,
+        "mid": 0.015000000000000001,
+        "outrightBid": 33.093999999999994,
+        "outrightAsk": 33.263999999999996,
+        "outrightMid": 33.179
       },
       "1M": {
-        "bid": 0.18,
-        "ask": 0.18,
-        "mid": 0.18,
-        "outrightBid": 33.308,
-        "outrightAsk": 33.408,
-        "outrightMid": 33.358
+        "bid": 0.17,
+        "ask": 0.11,
+        "mid": 0.14,
+        "outrightBid": 33.284,
+        "outrightAsk": 33.324,
+        "outrightMid": 33.304
       },
       "3M": {
-        "bid": 0.07,
-        "ask": 0.17,
-        "mid": 0.12000000000000001,
-        "outrightBid": 33.198,
-        "outrightAsk": 33.398,
-        "outrightMid": 33.297999999999995
+        "bid": 0.16,
+        "ask": 0.1,
+        "mid": 0.13,
+        "outrightBid": 33.273999999999994,
+        "outrightAsk": 33.314,
+        "outrightMid": 33.294000000000004
       },
       "6M": {
-        "bid": 0.03,
-        "ask": 0.15,
-        "mid": 0.09,
-        "outrightBid": 33.158,
-        "outrightAsk": 33.378,
-        "outrightMid": 33.268
+        "bid": 0.14,
+        "ask": 0.08,
+        "mid": 0.11000000000000001,
+        "outrightBid": 33.254,
+        "outrightAsk": 33.294,
+        "outrightMid": 33.274
       },
       "1Y": {
         "bid": 0.05,
-        "ask": 0.01,
-        "mid": 0.030000000000000002,
-        "outrightBid": 33.178,
-        "outrightAsk": 33.238,
-        "outrightMid": 33.208
+        "ask": -0.01,
+        "mid": 0.02,
+        "outrightBid": 33.163999999999994,
+        "outrightAsk": 33.204,
+        "outrightMid": 33.184000000000005
       }
     },
-    "rawRow": "USD/TWD 0.02 0.12 0.18 0.18 0.07 0.17 0.03 0.15 0.05 0.01"
+    "rawRow": "USD/TWD -0.02 0.05 0.17 0.11 0.16 0.10 0.14 0.08 0.05 -0.01"
   },
   "spread": {
     "1W": {
