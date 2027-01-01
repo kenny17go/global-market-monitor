@@ -3,7 +3,7 @@
     "source": "Yahoo Finance + public fallbacks (Barchart key not configured)",
     "mode": "MIXED",
     "realtime": false,
-    "generatedAt": "2026-12-31T20:46:49.101Z",
+    "generatedAt": "2027-01-01T01:46:56.667Z",
     "note": "TradingView is no longer used as a JPX/OSE quote source. Yahoo remains the first public source for CME/COMEX and Brent benchmark data. When BARCHART_API_KEY is configured, Barchart OnDemand supplements missing contract Bid/Ask/Last for JPX Nikkei 225 mini, mini-TOPIX, COMEX Micro Gold and ICE Brent. Barchart mode/timestamps are preserved; missing Bid/Ask are never synthesized. Without a Barchart key, Nikkei 225 mini can fall back to a public delayed Last quote and mini-TOPIX remains unavailable rather than fabricated."
   },
   "indices": {
@@ -11,11 +11,11 @@
       "id": "SPX",
       "symbol": "^GSPC",
       "label": "S&P 500",
-      "last": 7256.45,
+      "last": 7265.61,
       "previousClose": 7331.44,
-      "change": -74.98999999999978,
-      "pct": -1.0228549916523875,
-      "timestamp": "2026-12-31T20:46:36.000Z",
+      "change": -65.82999999999993,
+      "pct": -0.8979136431587782,
+      "timestamp": "2026-12-31T21:30:26.000Z",
       "source": "Yahoo Finance",
       "mode": "DELAYED",
       "series": [
@@ -94,8 +94,10 @@
         7262.06982421875,
         7262.2900390625,
         7257.8701171875,
-        7258.169921875,
-        7256.4501953125
+        7252.2998046875,
+        7259.2998046875,
+        7266.93017578125,
+        7265.60986328125
       ],
       "seriesTimes": [
         "2026-12-31T14:30:00.000Z",
@@ -174,7 +176,9 @@
         "2026-12-31T20:35:00.000Z",
         "2026-12-31T20:40:00.000Z",
         "2026-12-31T20:45:00.000Z",
-        "2026-12-31T20:46:36.000Z"
+        "2026-12-31T20:50:00.000Z",
+        "2026-12-31T20:55:00.000Z",
+        "2026-12-31T21:00:00.000Z"
       ],
       "seriesMeta": {
         "range": "1D",
@@ -183,18 +187,18 @@
         "source": "Yahoo Finance",
         "mode": "DELAYED",
         "timezone": "America/New_York",
-        "points": 77
+        "points": 79
       }
     },
     "NDX": {
       "id": "NDX",
       "symbol": "^NDX",
       "label": "Nasdaq-100",
-      "last": 27225.59,
+      "last": 27264.361,
       "previousClose": 27555.184,
-      "change": -329.59400000000096,
-      "pct": -1.196123386437924,
-      "timestamp": "2026-12-31T20:46:35.000Z",
+      "change": -290.8230000000003,
+      "pct": -1.055420279537964,
+      "timestamp": "2026-12-31T22:15:59.000Z",
       "source": "Yahoo Finance",
       "mode": "DELAYED",
       "series": [
@@ -273,8 +277,10 @@
         27252.76171875,
         27251.48046875,
         27235.98046875,
-        27235.677734375,
-        27225.58984375
+        27207.92578125,
+        27229.607421875,
+        27270.06640625,
+        27264.361328125
       ],
       "seriesTimes": [
         "2026-12-31T14:30:00.000Z",
@@ -353,7 +359,9 @@
         "2026-12-31T20:35:00.000Z",
         "2026-12-31T20:40:00.000Z",
         "2026-12-31T20:45:00.000Z",
-        "2026-12-31T20:46:35.000Z"
+        "2026-12-31T20:50:00.000Z",
+        "2026-12-31T20:55:00.000Z",
+        "2026-12-31T21:00:00.000Z"
       ],
       "seriesMeta": {
         "range": "1D",
@@ -362,18 +370,18 @@
         "source": "Yahoo Finance",
         "mode": "DELAYED",
         "timezone": "America/New_York",
-        "points": 77
+        "points": 79
       }
     },
     "SOX": {
       "id": "SOX",
       "symbol": "^SOX",
       "label": "SOX 費半",
-      "last": 9307.362,
+      "last": 9339.921,
       "previousClose": 9491.351,
-      "change": -183.9890000000014,
-      "pct": -1.9384911589509373,
-      "timestamp": "2026-12-31T20:46:35.000Z",
+      "change": -151.4300000000003,
+      "pct": -1.5954525335750442,
+      "timestamp": "2026-12-31T22:15:59.000Z",
       "source": "Yahoo Finance",
       "mode": "DELAYED",
       "series": [
@@ -452,8 +460,10 @@
         9324.67578125,
         9325.7177734375,
         9311.2890625,
-        9311.1083984375,
-        9307.3623046875
+        9299.8759765625,
+        9290.2080078125,
+        9343.013671875,
+        9339.9208984375
       ],
       "seriesTimes": [
         "2026-12-31T14:30:00.000Z",
@@ -532,7 +542,9 @@
         "2026-12-31T20:35:00.000Z",
         "2026-12-31T20:40:00.000Z",
         "2026-12-31T20:45:00.000Z",
-        "2026-12-31T20:46:35.000Z"
+        "2026-12-31T20:50:00.000Z",
+        "2026-12-31T20:55:00.000Z",
+        "2026-12-31T21:00:00.000Z"
       ],
       "seriesMeta": {
         "range": "1D",
@@ -541,7 +553,7 @@
         "source": "Yahoo Finance",
         "mode": "DELAYED",
         "timezone": "America/New_York",
-        "points": 77
+        "points": 79
       }
     },
     "NIKKEI": {
@@ -715,7 +727,7 @@
       "previousClose": null,
       "change": null,
       "pct": null,
-      "timestamp": "2026-12-29T20:46:00.000Z",
+      "timestamp": "2026-12-30T01:46:00.000Z",
       "source": "Yahoo!ファイナンス Japan",
       "mode": "PUBLIC WEB QUOTE",
       "series": [],
@@ -876,8 +888,8 @@
           "month": "202703",
           "bid": null,
           "ask": null,
-          "last": 7308.25,
-          "timestamp": "2026-12-31T20:04:59.000Z",
+          "last": 7306.25,
+          "timestamp": "2026-12-31T21:59:59.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10
         }
@@ -894,8 +906,8 @@
           "month": "202703",
           "bid": null,
           "ask": null,
-          "last": 27452,
-          "timestamp": "2026-12-31T20:04:59.000Z",
+          "last": 27473,
+          "timestamp": "2026-12-31T21:59:59.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10
         }
@@ -912,8 +924,8 @@
           "month": "202703",
           "bid": null,
           "ask": null,
-          "last": 49763,
-          "timestamp": "2026-12-31T20:04:58.000Z",
+          "last": 49731,
+          "timestamp": "2026-12-31T21:59:58.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10
         }
@@ -930,8 +942,8 @@
           "month": "202703",
           "bid": null,
           "ask": null,
-          "last": 9432.5,
-          "timestamp": "2026-12-31T16:09:39.000Z",
+          "last": 9424,
+          "timestamp": "2026-12-31T20:58:50.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10
         }
@@ -941,26 +953,15 @@
       "delayMinutes": 10
     },
     "COMEX_MGC": {
-      "defaultMonth": "202612",
+      "defaultMonth": "202702",
       "contracts": [
-        {
-          "symbol": "MGCZ26.CMX",
-          "month": "202612",
-          "bid": null,
-          "ask": null,
-          "last": 3556.5,
-          "timestamp": "2026-12-29T17:10:21.000Z",
-          "quoteType": "Yahoo authenticated quote",
-          "delayMinutes": 10,
-          "quoteMode": "DELAYED"
-        },
         {
           "symbol": "MGCG27.CMX",
           "month": "202702",
           "bid": null,
           "ask": null,
-          "last": 3587.9,
-          "timestamp": "2026-12-31T20:04:56.000Z",
+          "last": 3589,
+          "timestamp": "2026-12-31T21:59:59.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10,
           "quoteMode": "DELAYED"
@@ -970,8 +971,8 @@
           "month": "202704",
           "bid": null,
           "ask": null,
-          "last": 3617.2,
-          "timestamp": "2026-12-31T20:04:46.000Z",
+          "last": 3619.5,
+          "timestamp": "2026-12-31T21:52:38.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10,
           "quoteMode": "DELAYED"
@@ -981,8 +982,8 @@
           "month": "202706",
           "bid": null,
           "ask": null,
-          "last": 3650.8,
-          "timestamp": "2026-12-31T19:56:01.000Z",
+          "last": 3651.8,
+          "timestamp": "2026-12-31T21:55:02.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10,
           "quoteMode": "DELAYED"
@@ -994,6 +995,17 @@
           "ask": null,
           "last": 3683.4,
           "timestamp": "2026-12-31T19:31:40.000Z",
+          "quoteType": "Yahoo authenticated quote",
+          "delayMinutes": 10,
+          "quoteMode": "DELAYED"
+        },
+        {
+          "symbol": "MGCV27.CMX",
+          "month": "202710",
+          "bid": null,
+          "ask": null,
+          "last": 3720,
+          "timestamp": "2026-12-31T17:04:34.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10,
           "quoteMode": "DELAYED"
@@ -1004,26 +1016,15 @@
       "delayMinutes": 10
     },
     "COMEX_MGC_TWD": {
-      "defaultMonth": "202612",
+      "defaultMonth": "202702",
       "contracts": [
-        {
-          "symbol": "MGCZ26.CMX",
-          "month": "202612",
-          "bid": null,
-          "ask": null,
-          "last": 3556.5,
-          "timestamp": "2026-12-29T17:10:21.000Z",
-          "quoteType": "Yahoo authenticated quote",
-          "delayMinutes": 10,
-          "quoteMode": "DELAYED"
-        },
         {
           "symbol": "MGCG27.CMX",
           "month": "202702",
           "bid": null,
           "ask": null,
-          "last": 3587.9,
-          "timestamp": "2026-12-31T20:04:56.000Z",
+          "last": 3589,
+          "timestamp": "2026-12-31T21:59:59.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10,
           "quoteMode": "DELAYED"
@@ -1033,8 +1034,8 @@
           "month": "202704",
           "bid": null,
           "ask": null,
-          "last": 3617.2,
-          "timestamp": "2026-12-31T20:04:46.000Z",
+          "last": 3619.5,
+          "timestamp": "2026-12-31T21:52:38.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10,
           "quoteMode": "DELAYED"
@@ -1044,8 +1045,8 @@
           "month": "202706",
           "bid": null,
           "ask": null,
-          "last": 3650.8,
-          "timestamp": "2026-12-31T19:56:01.000Z",
+          "last": 3651.8,
+          "timestamp": "2026-12-31T21:55:02.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10,
           "quoteMode": "DELAYED"
@@ -1057,6 +1058,17 @@
           "ask": null,
           "last": 3683.4,
           "timestamp": "2026-12-31T19:31:40.000Z",
+          "quoteType": "Yahoo authenticated quote",
+          "delayMinutes": 10,
+          "quoteMode": "DELAYED"
+        },
+        {
+          "symbol": "MGCV27.CMX",
+          "month": "202710",
+          "bid": null,
+          "ask": null,
+          "last": 3720,
+          "timestamp": "2026-12-31T17:04:34.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10,
           "quoteMode": "DELAYED"
@@ -1074,8 +1086,8 @@
           "month": "202703",
           "bid": null,
           "ask": null,
-          "last": 1.0575,
-          "timestamp": "2026-12-31T20:04:51.000Z",
+          "last": 1.0574,
+          "timestamp": "2026-12-31T21:59:58.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10
         }
@@ -1092,8 +1104,8 @@
           "month": "202703",
           "bid": null,
           "ask": null,
-          "last": 0.006173,
-          "timestamp": "2026-12-31T20:03:44.000Z",
+          "last": 0.006171,
+          "timestamp": "2026-12-31T21:59:58.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10
         },
@@ -1126,6 +1138,16 @@
           "timestamp": "2026-12-10T14:53:43.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10
+        },
+        {
+          "symbol": "6JH28.CME",
+          "month": "202803",
+          "bid": null,
+          "ask": null,
+          "last": 0.0063755,
+          "timestamp": "2026-12-31T15:36:17.000Z",
+          "quoteType": "Yahoo authenticated quote",
+          "delayMinutes": 10
         }
       ],
       "source": "Yahoo Finance",
@@ -1140,8 +1162,8 @@
           "month": "202703",
           "bid": null,
           "ask": null,
-          "last": 1.268,
-          "timestamp": "2026-12-31T20:04:28.000Z",
+          "last": 1.2673,
+          "timestamp": "2026-12-31T21:59:58.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10
         }
@@ -1158,8 +1180,8 @@
           "month": "202703",
           "bid": null,
           "ask": null,
-          "last": 0.64695,
-          "timestamp": "2026-12-31T20:04:47.000Z",
+          "last": 0.6466,
+          "timestamp": "2026-12-31T21:59:59.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10
         }
@@ -1177,7 +1199,7 @@
           "bid": null,
           "ask": null,
           "last": 60560,
-          "timestamp": "2026-12-31T20:46:48.647Z",
+          "timestamp": "2027-01-01T01:46:56.405Z",
           "quoteType": "nikkei225jp public table",
           "quoteMode": "DELAYED",
           "delayMinutes": 15
@@ -1188,7 +1210,7 @@
           "bid": null,
           "ask": null,
           "last": 60690,
-          "timestamp": "2026-12-31T20:46:48.647Z",
+          "timestamp": "2027-01-01T01:46:56.405Z",
           "quoteType": "nikkei225jp public table",
           "quoteMode": "DELAYED",
           "delayMinutes": 15
@@ -1199,7 +1221,7 @@
           "bid": null,
           "ask": null,
           "last": 60680,
-          "timestamp": "2026-12-31T20:46:48.647Z",
+          "timestamp": "2027-01-01T01:46:56.405Z",
           "quoteType": "nikkei225jp public table",
           "quoteMode": "DELAYED",
           "delayMinutes": 15
@@ -1224,8 +1246,8 @@
           "month": "202703",
           "bid": null,
           "ask": null,
-          "last": 90.16,
-          "timestamp": "2026-12-31T20:04:03.000Z",
+          "last": 90.26,
+          "timestamp": "2026-12-31T21:59:50.000Z",
           "quoteType": "Yahoo authenticated quote",
           "delayMinutes": 10,
           "quoteMode": "DELAYED"
